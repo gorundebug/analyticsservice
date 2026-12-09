@@ -26,6 +26,8 @@ func (f *JoinOrderPaymentAnalytics) Join(ctx context.Context, _ runtime.Stream, 
 // MakeJoinOrderPaymentAnalytics is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeJoinOrderPaymentAnalytics(ctx context.Context, env environment.ServiceEnvironment) (*JoinOrderPaymentAnalytics, error) {
+type JoinOrderPaymentAnalyticsDependencies struct{}
+
+func MakeJoinOrderPaymentAnalytics(ctx context.Context, env environment.ServiceEnvironment, _ *JoinOrderPaymentAnalyticsDependencies) (*JoinOrderPaymentAnalytics, error) {
 	return &JoinOrderPaymentAnalytics{}, nil
 }

@@ -31,9 +31,10 @@ func (f *AnalyticsScheduleSource) OnTrigger(
 }
 
 // MakeAnalyticsScheduleSource constructs the endpoint function once during service startup.
+type AnalyticsScheduleSourceDependencies struct{}
+
 func MakeAnalyticsScheduleSource(
 	_ context.Context,
-	_ environment.ServiceEnvironment,
-) (*AnalyticsScheduleSource, error) {
+	_ environment.ServiceEnvironment, _ *AnalyticsScheduleSourceDependencies) (*AnalyticsScheduleSource, error) {
 	return &AnalyticsScheduleSource{}, nil
 }

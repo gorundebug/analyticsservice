@@ -24,6 +24,8 @@ func (f *AdvanceCycleAnalytics) Map(ctx context.Context, _ runtime.Stream, value
 // MakeAdvanceCycleAnalytics is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeAdvanceCycleAnalytics(ctx context.Context, env environment.ServiceEnvironment) (*AdvanceCycleAnalytics, error) {
+type AdvanceCycleAnalyticsDependencies struct{}
+
+func MakeAdvanceCycleAnalytics(ctx context.Context, env environment.ServiceEnvironment, _ *AdvanceCycleAnalyticsDependencies) (*AdvanceCycleAnalytics, error) {
 	return &AdvanceCycleAnalytics{}, nil
 }

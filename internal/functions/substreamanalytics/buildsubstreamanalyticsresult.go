@@ -26,6 +26,8 @@ func (f *BuildSubstreamAnalyticsResult) Map(ctx context.Context, _ runtime.Strea
 // MakeBuildSubstreamAnalyticsResult is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeBuildSubstreamAnalyticsResult(ctx context.Context, env environment.ServiceEnvironment) (*BuildSubstreamAnalyticsResult, error) {
+type BuildSubstreamAnalyticsResultDependencies struct{}
+
+func MakeBuildSubstreamAnalyticsResult(ctx context.Context, env environment.ServiceEnvironment, _ *BuildSubstreamAnalyticsResultDependencies) (*BuildSubstreamAnalyticsResult, error) {
 	return &BuildSubstreamAnalyticsResult{}, nil
 }

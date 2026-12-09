@@ -23,6 +23,8 @@ func (f *KeyOrdersForJoin) KeyBy(ctx context.Context, _ runtime.Stream, value *t
 // MakeKeyOrdersForJoin is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeKeyOrdersForJoin(ctx context.Context, env environment.ServiceEnvironment) (*KeyOrdersForJoin, error) {
+type KeyOrdersForJoinDependencies struct{}
+
+func MakeKeyOrdersForJoin(ctx context.Context, env environment.ServiceEnvironment, _ *KeyOrdersForJoinDependencies) (*KeyOrdersForJoin, error) {
 	return &KeyOrdersForJoin{}, nil
 }

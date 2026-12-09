@@ -70,6 +70,8 @@ func (ep *StandardAnalyticsSink) EndRequest(_ context.Context, _ runtime.Stream,
 // Instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeStandardAnalyticsSink(ctx context.Context, env environment.ServiceEnvironment) (*StandardAnalyticsSink, error) {
+type StandardAnalyticsSinkDependencies struct{}
+
+func MakeStandardAnalyticsSink(ctx context.Context, env environment.ServiceEnvironment, _ *StandardAnalyticsSinkDependencies) (*StandardAnalyticsSink, error) {
 	return &StandardAnalyticsSink{}, nil
 }

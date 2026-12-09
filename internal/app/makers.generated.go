@@ -55,134 +55,134 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 
 	if makers.analyticsCountOrderProcessedMaker == nil {
 		makers.analyticsCountOrderProcessedMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*analytics.CountOrderProcessed, error) {
-			return analytics.MakeCountOrderProcessed(ctx, env)
+			return analytics.MakeCountOrderProcessed(ctx, env, nil)
 		}
 	}
 	if makers.joinanalyticsKeyOrdersForJoinMaker == nil {
 		makers.joinanalyticsKeyOrdersForJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*joinanalytics.KeyOrdersForJoin, error) {
-			return joinanalytics.MakeKeyOrdersForJoin(ctx, env)
+			return joinanalytics.MakeKeyOrdersForJoin(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsKeyOrdersForMultiJoinMaker == nil {
 		makers.multijoinanalyticsKeyOrdersForMultiJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.KeyOrdersForMultiJoin, error) {
-			return multijoinanalytics.MakeKeyOrdersForMultiJoin(ctx, env)
+			return multijoinanalytics.MakeKeyOrdersForMultiJoin(ctx, env, nil)
 		}
 	}
 	if makers.joinanalyticsKeyPaymentsForJoinMaker == nil {
 		makers.joinanalyticsKeyPaymentsForJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*joinanalytics.KeyPaymentsForJoin, error) {
-			return joinanalytics.MakeKeyPaymentsForJoin(ctx, env)
+			return joinanalytics.MakeKeyPaymentsForJoin(ctx, env, nil)
 		}
 	}
 	if makers.joinanalyticsJoinOrderPaymentAnalyticsMaker == nil {
 		makers.joinanalyticsJoinOrderPaymentAnalyticsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*joinanalytics.JoinOrderPaymentAnalytics, error) {
-			return joinanalytics.MakeJoinOrderPaymentAnalytics(ctx, env)
+			return joinanalytics.MakeJoinOrderPaymentAnalytics(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsKeyPaymentsForMultiJoinMaker == nil {
 		makers.multijoinanalyticsKeyPaymentsForMultiJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.KeyPaymentsForMultiJoin, error) {
-			return multijoinanalytics.MakeKeyPaymentsForMultiJoin(ctx, env)
+			return multijoinanalytics.MakeKeyPaymentsForMultiJoin(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsKeyShipmentsForMultiJoinMaker == nil {
 		makers.multijoinanalyticsKeyShipmentsForMultiJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.KeyShipmentsForMultiJoin, error) {
-			return multijoinanalytics.MakeKeyShipmentsForMultiJoin(ctx, env)
+			return multijoinanalytics.MakeKeyShipmentsForMultiJoin(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsMultiJoinAnalyticsEventsMaker == nil {
 		makers.multijoinanalyticsMultiJoinAnalyticsEventsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.MultiJoinAnalyticsEvents, error) {
-			return multijoinanalytics.MakeMultiJoinAnalyticsEvents(ctx, env)
+			return multijoinanalytics.MakeMultiJoinAnalyticsEvents(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsRouteAnalyticsResultMaker == nil {
 		makers.multijoinanalyticsRouteAnalyticsResultMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.RouteAnalyticsResult, error) {
-			return multijoinanalytics.MakeRouteAnalyticsResult(ctx, env)
+			return multijoinanalytics.MakeRouteAnalyticsResult(ctx, env, nil)
 		}
 	}
 	if makers.cycleanalyticsAdvanceCycleAnalyticsMaker == nil {
 		makers.cycleanalyticsAdvanceCycleAnalyticsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cycleanalytics.AdvanceCycleAnalytics, error) {
-			return cycleanalytics.MakeAdvanceCycleAnalytics(ctx, env)
+			return cycleanalytics.MakeAdvanceCycleAnalytics(ctx, env, nil)
 		}
 	}
 	if makers.cycleanalyticsCompleteCycleAnalyticsMaker == nil {
 		makers.cycleanalyticsCompleteCycleAnalyticsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cycleanalytics.CompleteCycleAnalytics, error) {
-			return cycleanalytics.MakeCompleteCycleAnalytics(ctx, env)
+			return cycleanalytics.MakeCompleteCycleAnalytics(ctx, env, nil)
 		}
 	}
 	if makers.cycleanalyticsContinueCycleAnalyticsMaker == nil {
 		makers.cycleanalyticsContinueCycleAnalyticsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cycleanalytics.ContinueCycleAnalytics, error) {
-			return cycleanalytics.MakeContinueCycleAnalytics(ctx, env)
+			return cycleanalytics.MakeContinueCycleAnalytics(ctx, env, nil)
 		}
 	}
 	if makers.substreamanalyticsBuildSubstreamAnalyticsResultMaker == nil {
 		makers.substreamanalyticsBuildSubstreamAnalyticsResultMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*substreamanalytics.BuildSubstreamAnalyticsResult, error) {
-			return substreamanalytics.MakeBuildSubstreamAnalyticsResult(ctx, env)
+			return substreamanalytics.MakeBuildSubstreamAnalyticsResult(ctx, env, nil)
 		}
 	}
 	if makers.substreamanalyticsInvokeAnalyticsSubstreamMaker == nil {
 		makers.substreamanalyticsInvokeAnalyticsSubstreamMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*substreamanalytics.InvokeAnalyticsSubstream, error) {
-			return substreamanalytics.MakeInvokeAnalyticsSubstream(ctx, env)
+			return substreamanalytics.MakeInvokeAnalyticsSubstream(ctx, env, nil)
 		}
 	}
 
 	if makers.cronAnalyticsScheduleSourceMaker == nil {
 		makers.cronAnalyticsScheduleSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cron.AnalyticsScheduleSource, error) {
-			return cron.MakeAnalyticsScheduleSource(ctx, env)
+			return cron.MakeAnalyticsScheduleSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointOrderProcessedEndpointSourceMaker == nil {
 		makers.endpointOrderProcessedEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSource, error) {
-			return endpoint.MakeOrderProcessedEndpointSource(ctx, env)
+			return endpoint.MakeOrderProcessedEndpointSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointAnalyticsOrdersSourceMaker == nil {
 		makers.endpointAnalyticsOrdersSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.AnalyticsOrdersSource, error) {
-			return endpoint.MakeAnalyticsOrdersSource(ctx, env)
+			return endpoint.MakeAnalyticsOrdersSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointAnalyticsPaymentsSourceMaker == nil {
 		makers.endpointAnalyticsPaymentsSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.AnalyticsPaymentsSource, error) {
-			return endpoint.MakeAnalyticsPaymentsSource(ctx, env)
+			return endpoint.MakeAnalyticsPaymentsSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointAnalyticsShipmentsSourceMaker == nil {
 		makers.endpointAnalyticsShipmentsSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.AnalyticsShipmentsSource, error) {
-			return endpoint.MakeAnalyticsShipmentsSource(ctx, env)
+			return endpoint.MakeAnalyticsShipmentsSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointCycleAnalyticsInputSourceMaker == nil {
 		makers.endpointCycleAnalyticsInputSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.CycleAnalyticsInputSource, error) {
-			return endpoint.MakeCycleAnalyticsInputSource(ctx, env)
+			return endpoint.MakeCycleAnalyticsInputSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointSubstreamAnalyticsInputSourceMaker == nil {
 		makers.endpointSubstreamAnalyticsInputSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsInputSource, error) {
-			return endpoint.MakeSubstreamAnalyticsInputSource(ctx, env)
+			return endpoint.MakeSubstreamAnalyticsInputSource(ctx, env, nil)
 		}
 	}
 
 	if makers.endpointCycleAnalyticsResultSinkMaker == nil {
 		makers.endpointCycleAnalyticsResultSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.CycleAnalyticsResultSink, error) {
-			return endpoint.MakeCycleAnalyticsResultSink(ctx, env)
+			return endpoint.MakeCycleAnalyticsResultSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointJoinedAnalyticsSinkMaker == nil {
 		makers.endpointJoinedAnalyticsSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.JoinedAnalyticsSink, error) {
-			return endpoint.MakeJoinedAnalyticsSink(ctx, env)
+			return endpoint.MakeJoinedAnalyticsSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointHighValueAnalyticsSinkMaker == nil {
 		makers.endpointHighValueAnalyticsSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.HighValueAnalyticsSink, error) {
-			return endpoint.MakeHighValueAnalyticsSink(ctx, env)
+			return endpoint.MakeHighValueAnalyticsSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointStandardAnalyticsSinkMaker == nil {
 		makers.endpointStandardAnalyticsSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.StandardAnalyticsSink, error) {
-			return endpoint.MakeStandardAnalyticsSink(ctx, env)
+			return endpoint.MakeStandardAnalyticsSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointSubstreamAnalyticsResultSinkMaker == nil {
 		makers.endpointSubstreamAnalyticsResultSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsResultSink, error) {
-			return endpoint.MakeSubstreamAnalyticsResultSink(ctx, env)
+			return endpoint.MakeSubstreamAnalyticsResultSink(ctx, env, nil)
 		}
 	}
 

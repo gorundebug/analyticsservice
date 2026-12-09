@@ -30,7 +30,9 @@ func (f *CountOrderProcessed) Process(ctx context.Context, _ runtime.Stream, val
 // MakeCountOrderProcessed is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeCountOrderProcessed(ctx context.Context, env environment.ServiceEnvironment) (*CountOrderProcessed, error) {
+type CountOrderProcessedDependencies struct{}
+
+func MakeCountOrderProcessed(ctx context.Context, env environment.ServiceEnvironment, _ *CountOrderProcessedDependencies) (*CountOrderProcessed, error) {
 	counter, err := env.Metrics().Scope("analytics", nil).CounterVec(
 		"orders_total", "Number of processed orders by result",
 	)

@@ -75,6 +75,8 @@ func (ep *JoinedAnalyticsSink) EndRequest(_ context.Context, _ runtime.Stream, e
 // Instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeJoinedAnalyticsSink(ctx context.Context, env environment.ServiceEnvironment) (*JoinedAnalyticsSink, error) {
+type JoinedAnalyticsSinkDependencies struct{}
+
+func MakeJoinedAnalyticsSink(ctx context.Context, env environment.ServiceEnvironment, _ *JoinedAnalyticsSinkDependencies) (*JoinedAnalyticsSink, error) {
 	return &JoinedAnalyticsSink{}, nil
 }

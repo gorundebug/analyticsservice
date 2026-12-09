@@ -22,6 +22,8 @@ func (f *CompleteCycleAnalytics) Filter(_ context.Context, _ runtime.Stream, val
 // MakeCompleteCycleAnalytics is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeCompleteCycleAnalytics(ctx context.Context, env environment.ServiceEnvironment) (*CompleteCycleAnalytics, error) {
+type CompleteCycleAnalyticsDependencies struct{}
+
+func MakeCompleteCycleAnalytics(ctx context.Context, env environment.ServiceEnvironment, _ *CompleteCycleAnalyticsDependencies) (*CompleteCycleAnalytics, error) {
 	return &CompleteCycleAnalytics{}, nil
 }

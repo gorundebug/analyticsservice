@@ -23,6 +23,8 @@ func (f *KeyShipmentsForMultiJoin) KeyBy(ctx context.Context, _ runtime.Stream, 
 // MakeKeyShipmentsForMultiJoin is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeKeyShipmentsForMultiJoin(ctx context.Context, env environment.ServiceEnvironment) (*KeyShipmentsForMultiJoin, error) {
+type KeyShipmentsForMultiJoinDependencies struct{}
+
+func MakeKeyShipmentsForMultiJoin(ctx context.Context, env environment.ServiceEnvironment, _ *KeyShipmentsForMultiJoinDependencies) (*KeyShipmentsForMultiJoin, error) {
 	return &KeyShipmentsForMultiJoin{}, nil
 }

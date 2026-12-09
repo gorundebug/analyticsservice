@@ -23,6 +23,8 @@ func (f *KeyPaymentsForJoin) KeyBy(ctx context.Context, _ runtime.Stream, value 
 // MakeKeyPaymentsForJoin is instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeKeyPaymentsForJoin(ctx context.Context, env environment.ServiceEnvironment) (*KeyPaymentsForJoin, error) {
+type KeyPaymentsForJoinDependencies struct{}
+
+func MakeKeyPaymentsForJoin(ctx context.Context, env environment.ServiceEnvironment, _ *KeyPaymentsForJoinDependencies) (*KeyPaymentsForJoin, error) {
 	return &KeyPaymentsForJoin{}, nil
 }

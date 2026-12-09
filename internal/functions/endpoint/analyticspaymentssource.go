@@ -91,6 +91,8 @@ func (ep *AnalyticsPaymentsSource) EndRequest(_ context.Context, _ localsource.S
 // Instantiated once at application startup via its maker function.
 // Fields of this struct are not protected by any synchronization — do not use
 // shared mutable state here without external synchronization.
-func MakeAnalyticsPaymentsSource(ctx context.Context, env environment.ServiceEnvironment) (*AnalyticsPaymentsSource, error) {
+type AnalyticsPaymentsSourceDependencies struct{}
+
+func MakeAnalyticsPaymentsSource(ctx context.Context, env environment.ServiceEnvironment, _ *AnalyticsPaymentsSourceDependencies) (*AnalyticsPaymentsSource, error) {
 	return &AnalyticsPaymentsSource{}, nil
 }
