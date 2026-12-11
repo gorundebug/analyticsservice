@@ -3,7 +3,9 @@ package app
 
 import (
 	"context"
+	"errors"
 	"net/http"
+	"reflect"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -51,137 +53,225 @@ type serviceMakers struct {
 	endpointSubstreamAnalyticsResultSinkMaker func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsResultSink, error)
 }
 
+// A generated default injects no dependencies. When a maker declares any, only
+// application wiring can supply them, so the default refuses instead of building
+// a silently incomplete function. The refusal text is composed at generation time.
+func requireNoDeclaredDependencies[D any](refusal string) error {
+	if reflect.TypeFor[D]().NumField() == 0 {
+		return nil
+	}
+	return errors.New(refusal)
+}
+
 func (makers *serviceMakers) initMakers(ctx context.Context) error {
 
 	if makers.analyticsCountOrderProcessedMaker == nil {
 		makers.analyticsCountOrderProcessedMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*analytics.CountOrderProcessed, error) {
+			if err := requireNoDeclaredDependencies[analytics.CountOrderProcessedDependencies]("analyticsCountOrderProcessedMaker uses the generated default, but CountOrderProcessedDependencies declares fields that only application wiring can supply: install s.makers.analyticsCountOrderProcessedMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return analytics.MakeCountOrderProcessed(ctx, env, nil)
 		}
 	}
 	if makers.joinanalyticsKeyOrdersForJoinMaker == nil {
 		makers.joinanalyticsKeyOrdersForJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*joinanalytics.KeyOrdersForJoin, error) {
+			if err := requireNoDeclaredDependencies[joinanalytics.KeyOrdersForJoinDependencies]("joinanalyticsKeyOrdersForJoinMaker uses the generated default, but KeyOrdersForJoinDependencies declares fields that only application wiring can supply: install s.makers.joinanalyticsKeyOrdersForJoinMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return joinanalytics.MakeKeyOrdersForJoin(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsKeyOrdersForMultiJoinMaker == nil {
 		makers.multijoinanalyticsKeyOrdersForMultiJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.KeyOrdersForMultiJoin, error) {
+			if err := requireNoDeclaredDependencies[multijoinanalytics.KeyOrdersForMultiJoinDependencies]("multijoinanalyticsKeyOrdersForMultiJoinMaker uses the generated default, but KeyOrdersForMultiJoinDependencies declares fields that only application wiring can supply: install s.makers.multijoinanalyticsKeyOrdersForMultiJoinMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return multijoinanalytics.MakeKeyOrdersForMultiJoin(ctx, env, nil)
 		}
 	}
 	if makers.joinanalyticsKeyPaymentsForJoinMaker == nil {
 		makers.joinanalyticsKeyPaymentsForJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*joinanalytics.KeyPaymentsForJoin, error) {
+			if err := requireNoDeclaredDependencies[joinanalytics.KeyPaymentsForJoinDependencies]("joinanalyticsKeyPaymentsForJoinMaker uses the generated default, but KeyPaymentsForJoinDependencies declares fields that only application wiring can supply: install s.makers.joinanalyticsKeyPaymentsForJoinMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return joinanalytics.MakeKeyPaymentsForJoin(ctx, env, nil)
 		}
 	}
 	if makers.joinanalyticsJoinOrderPaymentAnalyticsMaker == nil {
 		makers.joinanalyticsJoinOrderPaymentAnalyticsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*joinanalytics.JoinOrderPaymentAnalytics, error) {
+			if err := requireNoDeclaredDependencies[joinanalytics.JoinOrderPaymentAnalyticsDependencies]("joinanalyticsJoinOrderPaymentAnalyticsMaker uses the generated default, but JoinOrderPaymentAnalyticsDependencies declares fields that only application wiring can supply: install s.makers.joinanalyticsJoinOrderPaymentAnalyticsMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return joinanalytics.MakeJoinOrderPaymentAnalytics(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsKeyPaymentsForMultiJoinMaker == nil {
 		makers.multijoinanalyticsKeyPaymentsForMultiJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.KeyPaymentsForMultiJoin, error) {
+			if err := requireNoDeclaredDependencies[multijoinanalytics.KeyPaymentsForMultiJoinDependencies]("multijoinanalyticsKeyPaymentsForMultiJoinMaker uses the generated default, but KeyPaymentsForMultiJoinDependencies declares fields that only application wiring can supply: install s.makers.multijoinanalyticsKeyPaymentsForMultiJoinMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return multijoinanalytics.MakeKeyPaymentsForMultiJoin(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsKeyShipmentsForMultiJoinMaker == nil {
 		makers.multijoinanalyticsKeyShipmentsForMultiJoinMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.KeyShipmentsForMultiJoin, error) {
+			if err := requireNoDeclaredDependencies[multijoinanalytics.KeyShipmentsForMultiJoinDependencies]("multijoinanalyticsKeyShipmentsForMultiJoinMaker uses the generated default, but KeyShipmentsForMultiJoinDependencies declares fields that only application wiring can supply: install s.makers.multijoinanalyticsKeyShipmentsForMultiJoinMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return multijoinanalytics.MakeKeyShipmentsForMultiJoin(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsMultiJoinAnalyticsEventsMaker == nil {
 		makers.multijoinanalyticsMultiJoinAnalyticsEventsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.MultiJoinAnalyticsEvents, error) {
+			if err := requireNoDeclaredDependencies[multijoinanalytics.MultiJoinAnalyticsEventsDependencies]("multijoinanalyticsMultiJoinAnalyticsEventsMaker uses the generated default, but MultiJoinAnalyticsEventsDependencies declares fields that only application wiring can supply: install s.makers.multijoinanalyticsMultiJoinAnalyticsEventsMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return multijoinanalytics.MakeMultiJoinAnalyticsEvents(ctx, env, nil)
 		}
 	}
 	if makers.multijoinanalyticsRouteAnalyticsResultMaker == nil {
 		makers.multijoinanalyticsRouteAnalyticsResultMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*multijoinanalytics.RouteAnalyticsResult, error) {
+			if err := requireNoDeclaredDependencies[multijoinanalytics.RouteAnalyticsResultDependencies]("multijoinanalyticsRouteAnalyticsResultMaker uses the generated default, but RouteAnalyticsResultDependencies declares fields that only application wiring can supply: install s.makers.multijoinanalyticsRouteAnalyticsResultMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return multijoinanalytics.MakeRouteAnalyticsResult(ctx, env, nil)
 		}
 	}
 	if makers.cycleanalyticsAdvanceCycleAnalyticsMaker == nil {
 		makers.cycleanalyticsAdvanceCycleAnalyticsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cycleanalytics.AdvanceCycleAnalytics, error) {
+			if err := requireNoDeclaredDependencies[cycleanalytics.AdvanceCycleAnalyticsDependencies]("cycleanalyticsAdvanceCycleAnalyticsMaker uses the generated default, but AdvanceCycleAnalyticsDependencies declares fields that only application wiring can supply: install s.makers.cycleanalyticsAdvanceCycleAnalyticsMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return cycleanalytics.MakeAdvanceCycleAnalytics(ctx, env, nil)
 		}
 	}
 	if makers.cycleanalyticsCompleteCycleAnalyticsMaker == nil {
 		makers.cycleanalyticsCompleteCycleAnalyticsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cycleanalytics.CompleteCycleAnalytics, error) {
+			if err := requireNoDeclaredDependencies[cycleanalytics.CompleteCycleAnalyticsDependencies]("cycleanalyticsCompleteCycleAnalyticsMaker uses the generated default, but CompleteCycleAnalyticsDependencies declares fields that only application wiring can supply: install s.makers.cycleanalyticsCompleteCycleAnalyticsMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return cycleanalytics.MakeCompleteCycleAnalytics(ctx, env, nil)
 		}
 	}
 	if makers.cycleanalyticsContinueCycleAnalyticsMaker == nil {
 		makers.cycleanalyticsContinueCycleAnalyticsMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cycleanalytics.ContinueCycleAnalytics, error) {
+			if err := requireNoDeclaredDependencies[cycleanalytics.ContinueCycleAnalyticsDependencies]("cycleanalyticsContinueCycleAnalyticsMaker uses the generated default, but ContinueCycleAnalyticsDependencies declares fields that only application wiring can supply: install s.makers.cycleanalyticsContinueCycleAnalyticsMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return cycleanalytics.MakeContinueCycleAnalytics(ctx, env, nil)
 		}
 	}
 	if makers.substreamanalyticsBuildSubstreamAnalyticsResultMaker == nil {
 		makers.substreamanalyticsBuildSubstreamAnalyticsResultMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*substreamanalytics.BuildSubstreamAnalyticsResult, error) {
+			if err := requireNoDeclaredDependencies[substreamanalytics.BuildSubstreamAnalyticsResultDependencies]("substreamanalyticsBuildSubstreamAnalyticsResultMaker uses the generated default, but BuildSubstreamAnalyticsResultDependencies declares fields that only application wiring can supply: install s.makers.substreamanalyticsBuildSubstreamAnalyticsResultMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return substreamanalytics.MakeBuildSubstreamAnalyticsResult(ctx, env, nil)
 		}
 	}
 	if makers.substreamanalyticsInvokeAnalyticsSubstreamMaker == nil {
 		makers.substreamanalyticsInvokeAnalyticsSubstreamMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*substreamanalytics.InvokeAnalyticsSubstream, error) {
+			if err := requireNoDeclaredDependencies[substreamanalytics.InvokeAnalyticsSubstreamDependencies]("substreamanalyticsInvokeAnalyticsSubstreamMaker uses the generated default, but InvokeAnalyticsSubstreamDependencies declares fields that only application wiring can supply: install s.makers.substreamanalyticsInvokeAnalyticsSubstreamMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return substreamanalytics.MakeInvokeAnalyticsSubstream(ctx, env, nil)
 		}
 	}
 
 	if makers.cronAnalyticsScheduleSourceMaker == nil {
 		makers.cronAnalyticsScheduleSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*cron.AnalyticsScheduleSource, error) {
+			if err := requireNoDeclaredDependencies[cron.AnalyticsScheduleSourceDependencies]("cronAnalyticsScheduleSourceMaker uses the generated default, but AnalyticsScheduleSourceDependencies declares fields that only application wiring can supply: install s.makers.cronAnalyticsScheduleSourceMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return cron.MakeAnalyticsScheduleSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointOrderProcessedEndpointSourceMaker == nil {
 		makers.endpointOrderProcessedEndpointSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSource, error) {
+			if err := requireNoDeclaredDependencies[endpoint.OrderProcessedEndpointSourceDependencies]("endpointOrderProcessedEndpointSourceMaker uses the generated default, but OrderProcessedEndpointSourceDependencies declares fields that only application wiring can supply: install s.makers.endpointOrderProcessedEndpointSourceMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeOrderProcessedEndpointSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointAnalyticsOrdersSourceMaker == nil {
 		makers.endpointAnalyticsOrdersSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.AnalyticsOrdersSource, error) {
+			if err := requireNoDeclaredDependencies[endpoint.AnalyticsOrdersSourceDependencies]("endpointAnalyticsOrdersSourceMaker uses the generated default, but AnalyticsOrdersSourceDependencies declares fields that only application wiring can supply: install s.makers.endpointAnalyticsOrdersSourceMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeAnalyticsOrdersSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointAnalyticsPaymentsSourceMaker == nil {
 		makers.endpointAnalyticsPaymentsSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.AnalyticsPaymentsSource, error) {
+			if err := requireNoDeclaredDependencies[endpoint.AnalyticsPaymentsSourceDependencies]("endpointAnalyticsPaymentsSourceMaker uses the generated default, but AnalyticsPaymentsSourceDependencies declares fields that only application wiring can supply: install s.makers.endpointAnalyticsPaymentsSourceMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeAnalyticsPaymentsSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointAnalyticsShipmentsSourceMaker == nil {
 		makers.endpointAnalyticsShipmentsSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.AnalyticsShipmentsSource, error) {
+			if err := requireNoDeclaredDependencies[endpoint.AnalyticsShipmentsSourceDependencies]("endpointAnalyticsShipmentsSourceMaker uses the generated default, but AnalyticsShipmentsSourceDependencies declares fields that only application wiring can supply: install s.makers.endpointAnalyticsShipmentsSourceMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeAnalyticsShipmentsSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointCycleAnalyticsInputSourceMaker == nil {
 		makers.endpointCycleAnalyticsInputSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.CycleAnalyticsInputSource, error) {
+			if err := requireNoDeclaredDependencies[endpoint.CycleAnalyticsInputSourceDependencies]("endpointCycleAnalyticsInputSourceMaker uses the generated default, but CycleAnalyticsInputSourceDependencies declares fields that only application wiring can supply: install s.makers.endpointCycleAnalyticsInputSourceMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeCycleAnalyticsInputSource(ctx, env, nil)
 		}
 	}
 	if makers.endpointSubstreamAnalyticsInputSourceMaker == nil {
 		makers.endpointSubstreamAnalyticsInputSourceMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsInputSource, error) {
+			if err := requireNoDeclaredDependencies[endpoint.SubstreamAnalyticsInputSourceDependencies]("endpointSubstreamAnalyticsInputSourceMaker uses the generated default, but SubstreamAnalyticsInputSourceDependencies declares fields that only application wiring can supply: install s.makers.endpointSubstreamAnalyticsInputSourceMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeSubstreamAnalyticsInputSource(ctx, env, nil)
 		}
 	}
 
 	if makers.endpointCycleAnalyticsResultSinkMaker == nil {
 		makers.endpointCycleAnalyticsResultSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.CycleAnalyticsResultSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.CycleAnalyticsResultSinkDependencies]("endpointCycleAnalyticsResultSinkMaker uses the generated default, but CycleAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install s.makers.endpointCycleAnalyticsResultSinkMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeCycleAnalyticsResultSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointJoinedAnalyticsSinkMaker == nil {
 		makers.endpointJoinedAnalyticsSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.JoinedAnalyticsSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.JoinedAnalyticsSinkDependencies]("endpointJoinedAnalyticsSinkMaker uses the generated default, but JoinedAnalyticsSinkDependencies declares fields that only application wiring can supply: install s.makers.endpointJoinedAnalyticsSinkMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeJoinedAnalyticsSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointHighValueAnalyticsSinkMaker == nil {
 		makers.endpointHighValueAnalyticsSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.HighValueAnalyticsSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.HighValueAnalyticsSinkDependencies]("endpointHighValueAnalyticsSinkMaker uses the generated default, but HighValueAnalyticsSinkDependencies declares fields that only application wiring can supply: install s.makers.endpointHighValueAnalyticsSinkMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeHighValueAnalyticsSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointStandardAnalyticsSinkMaker == nil {
 		makers.endpointStandardAnalyticsSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.StandardAnalyticsSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.StandardAnalyticsSinkDependencies]("endpointStandardAnalyticsSinkMaker uses the generated default, but StandardAnalyticsSinkDependencies declares fields that only application wiring can supply: install s.makers.endpointStandardAnalyticsSinkMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeStandardAnalyticsSink(ctx, env, nil)
 		}
 	}
 	if makers.endpointSubstreamAnalyticsResultSinkMaker == nil {
 		makers.endpointSubstreamAnalyticsResultSinkMaker = func(ctx context.Context, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsResultSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.SubstreamAnalyticsResultSinkDependencies]("endpointSubstreamAnalyticsResultSinkMaker uses the generated default, but SubstreamAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install s.makers.endpointSubstreamAnalyticsResultSinkMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
 			return endpoint.MakeSubstreamAnalyticsResultSink(ctx, env, nil)
 		}
 	}
