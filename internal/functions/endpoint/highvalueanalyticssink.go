@@ -20,7 +20,7 @@ func MakeEndpointConsumerHighValueAnalyticsSink(stream runtime.TypedSinkStream[*
 	return localsink.MakeCustomEndpointConsumer[HighValueAnalyticsSinkHandlerState, *types.AnalyticsResult, error](stream, handler)
 }
 
-// HighValueAnalyticsSinkHandlerState holds per-stream state created by BeginRequest for each logical stream.
+// HighValueAnalyticsSinkHandlerState holds state for one invocation after successful BeginRequest.
 // Enables safe concurrent processing — no synchronization needed between streams.
 // Add fields here to carry data across BeginRequest → ConsumeMessage → EndRequest.
 type HighValueAnalyticsSinkHandlerState struct {
@@ -29,19 +29,19 @@ type HighValueAnalyticsSinkHandlerState struct {
 // HighValueAnalyticsSink
 type HighValueAnalyticsSink struct{}
 
-// GetStreamID groups messages into logical streams (one BeginRequest/EndRequest per stream ID).
-// Messages with the same ID share a HighValueAnalyticsSinkHandlerState instance; return "" to route all messages to one stream.
+// GetStreamID identifies the logical stream; each input value has its own request lifecycle.
+// The ID is carried in the context; handler state is not shared between input values.
 func (ep *HighValueAnalyticsSink) GetStreamID(_ context.Context, _ *types.AnalyticsResult) string {
 	//TODO: return grouping key from *types.AnalyticsResult (e.g. tenant/session ID), or ""
 	return ""
 }
 
-// BeginRequest is called once per stream (per unique GetStreamID), before any ConsumeMessage.
-// Does NOT return an error — initialise HighValueAnalyticsSinkHandlerState and attach outgoing metadata to ctx if needed.
+// BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
+// Release any partially created resources before returning an error.
 // // Validate and record analytics results routed to the high-value Case branch.
-func (ep *HighValueAnalyticsSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, HighValueAnalyticsSinkHandlerState) {
-	//TODO: initialise HighValueAnalyticsSinkHandlerState, set up any per-stream resources
-	return ctx, HighValueAnalyticsSinkHandlerState{}
+func (ep *HighValueAnalyticsSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, HighValueAnalyticsSinkHandlerState, error) {
+	//TODO: initialise HighValueAnalyticsSinkHandlerState, set up any per-request resources
+	return ctx, HighValueAnalyticsSinkHandlerState{}, nil
 }
 
 // ConsumeMessage processes one value *types.AnalyticsResult from the stream.
@@ -58,7 +58,7 @@ func (ep *HighValueAnalyticsSink) ConsumeMessage(_ context.Context, _ runtime.St
 	return nil
 }
 
-// EndRequest finalises the stream after all messages are processed (or on error).
+// EndRequest finalises this invocation after ConsumeMessage (including failure).
 // err is the first non-nil error from ConsumeMessage; nil on the happy path.
 // Does NOT return an error — flush/commit here; release resources.
 func (ep *HighValueAnalyticsSink) EndRequest(_ context.Context, _ runtime.Stream, err error, _ HighValueAnalyticsSinkHandlerState) {

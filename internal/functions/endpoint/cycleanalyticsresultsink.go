@@ -20,7 +20,7 @@ func MakeEndpointConsumerCycleAnalyticsResultSink(stream runtime.TypedSinkStream
 	return localsink.MakeCustomEndpointConsumer[CycleAnalyticsResultSinkHandlerState, *types.AnalyticsEvent, error](stream, handler)
 }
 
-// CycleAnalyticsResultSinkHandlerState holds per-stream state created by BeginRequest for each logical stream.
+// CycleAnalyticsResultSinkHandlerState holds state for one invocation after successful BeginRequest.
 // Enables safe concurrent processing — no synchronization needed between streams.
 // Add fields here to carry data across BeginRequest → ConsumeMessage → EndRequest.
 type CycleAnalyticsResultSinkHandlerState struct {
@@ -29,19 +29,19 @@ type CycleAnalyticsResultSinkHandlerState struct {
 // CycleAnalyticsResultSink
 type CycleAnalyticsResultSink struct{}
 
-// GetStreamID groups messages into logical streams (one BeginRequest/EndRequest per stream ID).
-// Messages with the same ID share a CycleAnalyticsResultSinkHandlerState instance; return "" to route all messages to one stream.
+// GetStreamID identifies the logical stream; each input value has its own request lifecycle.
+// The ID is carried in the context; handler state is not shared between input values.
 func (ep *CycleAnalyticsResultSink) GetStreamID(_ context.Context, _ *types.AnalyticsEvent) string {
 	//TODO: return grouping key from *types.AnalyticsEvent (e.g. tenant/session ID), or ""
 	return ""
 }
 
-// BeginRequest is called once per stream (per unique GetStreamID), before any ConsumeMessage.
-// Does NOT return an error — initialise CycleAnalyticsResultSinkHandlerState and attach outgoing metadata to ctx if needed.
+// BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
+// Release any partially created resources before returning an error.
 // Validate the terminal event emitted after three passes through the feedback cycle.
-func (ep *CycleAnalyticsResultSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, CycleAnalyticsResultSinkHandlerState) {
-	//TODO: initialise CycleAnalyticsResultSinkHandlerState, set up any per-stream resources
-	return ctx, CycleAnalyticsResultSinkHandlerState{}
+func (ep *CycleAnalyticsResultSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, CycleAnalyticsResultSinkHandlerState, error) {
+	//TODO: initialise CycleAnalyticsResultSinkHandlerState, set up any per-request resources
+	return ctx, CycleAnalyticsResultSinkHandlerState{}, nil
 }
 
 // ConsumeMessage processes one value *types.AnalyticsEvent from the stream.
@@ -58,7 +58,7 @@ func (ep *CycleAnalyticsResultSink) ConsumeMessage(_ context.Context, _ runtime.
 	return nil
 }
 
-// EndRequest finalises the stream after all messages are processed (or on error).
+// EndRequest finalises this invocation after ConsumeMessage (including failure).
 // err is the first non-nil error from ConsumeMessage; nil on the happy path.
 // Does NOT return an error — flush/commit here; release resources.
 func (ep *CycleAnalyticsResultSink) EndRequest(_ context.Context, _ runtime.Stream, err error, _ CycleAnalyticsResultSinkHandlerState) {

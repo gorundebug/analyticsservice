@@ -20,7 +20,7 @@ func MakeEndpointConsumerJoinedAnalyticsSink(stream runtime.TypedSinkStream[*typ
 	return localsink.MakeCustomEndpointConsumer[JoinedAnalyticsSinkHandlerState, *types.AnalyticsResult, error](stream, handler)
 }
 
-// JoinedAnalyticsSinkHandlerState holds per-stream state created by BeginRequest for each logical stream.
+// JoinedAnalyticsSinkHandlerState holds state for one invocation after successful BeginRequest.
 // Enables safe concurrent processing — no synchronization needed between streams.
 // Add fields here to carry data across BeginRequest → ConsumeMessage → EndRequest.
 type JoinedAnalyticsSinkHandlerState struct {
@@ -29,19 +29,19 @@ type JoinedAnalyticsSinkHandlerState struct {
 // JoinedAnalyticsSink
 type JoinedAnalyticsSink struct{}
 
-// GetStreamID groups messages into logical streams (one BeginRequest/EndRequest per stream ID).
-// Messages with the same ID share a JoinedAnalyticsSinkHandlerState instance; return "" to route all messages to one stream.
+// GetStreamID identifies the logical stream; each input value has its own request lifecycle.
+// The ID is carried in the context; handler state is not shared between input values.
 func (ep *JoinedAnalyticsSink) GetStreamID(_ context.Context, _ *types.AnalyticsResult) string {
 	//TODO: return grouping key from *types.AnalyticsResult (e.g. tenant/session ID), or ""
 	return ""
 }
 
-// BeginRequest is called once per stream (per unique GetStreamID), before any ConsumeMessage.
-// Does NOT return an error — initialise JoinedAnalyticsSinkHandlerState and attach outgoing metadata to ctx if needed.
+// BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
+// Release any partially created resources before returning an error.
 // // Validate and record the result of the two-way analytics join.
-func (ep *JoinedAnalyticsSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, JoinedAnalyticsSinkHandlerState) {
-	//TODO: initialise JoinedAnalyticsSinkHandlerState, set up any per-stream resources
-	return ctx, JoinedAnalyticsSinkHandlerState{}
+func (ep *JoinedAnalyticsSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, JoinedAnalyticsSinkHandlerState, error) {
+	//TODO: initialise JoinedAnalyticsSinkHandlerState, set up any per-request resources
+	return ctx, JoinedAnalyticsSinkHandlerState{}, nil
 }
 
 // ConsumeMessage processes one value *types.AnalyticsResult from the stream.
@@ -63,7 +63,7 @@ func (ep *JoinedAnalyticsSink) ConsumeMessage(_ context.Context, _ runtime.Strea
 	return nil
 }
 
-// EndRequest finalises the stream after all messages are processed (or on error).
+// EndRequest finalises this invocation after ConsumeMessage (including failure).
 // err is the first non-nil error from ConsumeMessage; nil on the happy path.
 // Does NOT return an error — flush/commit here; release resources.
 func (ep *JoinedAnalyticsSink) EndRequest(_ context.Context, _ runtime.Stream, err error, _ JoinedAnalyticsSinkHandlerState) {
