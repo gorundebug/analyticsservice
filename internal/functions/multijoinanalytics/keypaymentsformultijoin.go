@@ -2,6 +2,7 @@ package multijoinanalytics
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/datastruct"
@@ -25,6 +26,6 @@ func (f *KeyPaymentsForMultiJoin) KeyBy(ctx context.Context, _ runtime.Stream, v
 // shared mutable state here without external synchronization.
 type KeyPaymentsForMultiJoinDependencies struct{}
 
-func MakeKeyPaymentsForMultiJoin(ctx context.Context, env environment.ServiceEnvironment, _ *KeyPaymentsForMultiJoinDependencies) (*KeyPaymentsForMultiJoin, error) {
+func MakeKeyPaymentsForMultiJoin(ctx context.Context, cfg *runtimecfg.KeyByStreamConfig, env environment.ServiceEnvironment, _ *KeyPaymentsForMultiJoinDependencies) (*KeyPaymentsForMultiJoin, error) {
 	return &KeyPaymentsForMultiJoin{}, nil
 }

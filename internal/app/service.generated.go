@@ -49,7 +49,7 @@ func (s *Service) buildRuntime(ctx context.Context) error {
 	if err := s.clients.initClients(ctx, cfg, s, &s.makers); err != nil {
 		return err
 	}
-	if err := s.functions.initFunctions(ctx, s, &s.makers); err != nil {
+	if err := s.functions.initFunctions(ctx, cfg, s, &s.makers); err != nil {
 		return fmt.Errorf("init functions failed: %w", err)
 	}
 	if err := s.customFunctionsInit(ctx); err != nil {

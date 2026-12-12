@@ -2,6 +2,7 @@ package substreamanalytics
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -35,6 +36,6 @@ func (f *InvokeAnalyticsSubstream) Map(ctx context.Context, _ runtime.Stream, va
 // shared mutable state here without external synchronization.
 type InvokeAnalyticsSubstreamDependencies struct{}
 
-func MakeInvokeAnalyticsSubstream(ctx context.Context, env environment.ServiceEnvironment, _ *InvokeAnalyticsSubstreamDependencies) (*InvokeAnalyticsSubstream, error) {
+func MakeInvokeAnalyticsSubstream(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, _ *InvokeAnalyticsSubstreamDependencies) (*InvokeAnalyticsSubstream, error) {
 	return &InvokeAnalyticsSubstream{}, nil
 }

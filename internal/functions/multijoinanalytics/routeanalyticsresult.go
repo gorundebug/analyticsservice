@@ -3,6 +3,7 @@ package multijoinanalytics
 import (
 	"context"
 	"fmt"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -33,6 +34,6 @@ func (f *RouteAnalyticsResult) BuildSwitch(_ runtime.Stream, whenItems []transfo
 // shared mutable state here without external synchronization.
 type RouteAnalyticsResultDependencies struct{}
 
-func MakeRouteAnalyticsResult(ctx context.Context, env environment.ServiceEnvironment, _ *RouteAnalyticsResultDependencies) (*RouteAnalyticsResult, error) {
+func MakeRouteAnalyticsResult(ctx context.Context, cfg *runtimecfg.CaseStreamConfig, env environment.ServiceEnvironment, _ *RouteAnalyticsResultDependencies) (*RouteAnalyticsResult, error) {
 	return &RouteAnalyticsResult{}, nil
 }

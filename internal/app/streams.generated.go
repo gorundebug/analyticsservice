@@ -63,7 +63,7 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.consumeOrderProcessed, err = transformation.Input[*types2.OrderProcessed, *types2.OrderProcessed, error](&cfg.Streams.ConsumeOrderProcessed, env); err != nil {
 		return err
 	}
-	if streams.countOrderProcessed, err = transformation.Process[*types2.OrderProcessed, *types2.OrderProcessed, error](&cfg.Streams.CountOrderProcessed, streams.consumeOrderProcessed, functions.analyticsCountOrderProcessed); err != nil {
+	if streams.countOrderProcessed, err = transformation.Process[*types2.OrderProcessed, *types2.OrderProcessed, error](&cfg.Streams.CountOrderProcessed, streams.consumeOrderProcessed, functions.countOrderProcessed); err != nil {
 		return err
 	}
 	if streams.analyticsOrders, err = transformation.Input[*types.AnalyticsEvent, any, error](&cfg.Streams.AnalyticsOrders, env); err != nil {
@@ -72,10 +72,10 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.splitAnalyticsOrders, err = transformation.Split[*types.AnalyticsEvent](&cfg.Streams.SplitAnalyticsOrders, streams.analyticsOrders); err != nil {
 		return err
 	}
-	if streams.keyOrdersForJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyOrdersForJoin, streams.splitAnalyticsOrders.AddStream(), functions.joinanalyticsKeyOrdersForJoin); err != nil {
+	if streams.keyOrdersForJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyOrdersForJoin, streams.splitAnalyticsOrders.AddStream(), functions.keyOrdersForJoin); err != nil {
 		return err
 	}
-	if streams.keyOrdersForMultiJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyOrdersForMultiJoin, streams.splitAnalyticsOrders.AddStream(), functions.multijoinanalyticsKeyOrdersForMultiJoin); err != nil {
+	if streams.keyOrdersForMultiJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyOrdersForMultiJoin, streams.splitAnalyticsOrders.AddStream(), functions.keyOrdersForMultiJoin); err != nil {
 		return err
 	}
 	if streams.analyticsPayments, err = transformation.Input[*types.AnalyticsEvent, any, error](&cfg.Streams.AnalyticsPayments, env); err != nil {
@@ -84,25 +84,25 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.splitAnalyticsPayments, err = transformation.Split[*types.AnalyticsEvent](&cfg.Streams.SplitAnalyticsPayments, streams.analyticsPayments); err != nil {
 		return err
 	}
-	if streams.keyPaymentsForJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyPaymentsForJoin, streams.splitAnalyticsPayments.AddStream(), functions.joinanalyticsKeyPaymentsForJoin); err != nil {
+	if streams.keyPaymentsForJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyPaymentsForJoin, streams.splitAnalyticsPayments.AddStream(), functions.keyPaymentsForJoin); err != nil {
 		return err
 	}
-	if streams.joinOrderPaymentAnalytics, err = transformation.Join[string, *types.AnalyticsEvent, *types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.JoinOrderPaymentAnalytics, streams.keyOrdersForJoin, streams.keyPaymentsForJoin, functions.joinanalyticsJoinOrderPaymentAnalytics); err != nil {
+	if streams.joinOrderPaymentAnalytics, err = transformation.Join[string, *types.AnalyticsEvent, *types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.JoinOrderPaymentAnalytics, streams.keyOrdersForJoin, streams.keyPaymentsForJoin, functions.joinOrderPaymentAnalytics); err != nil {
 		return err
 	}
 	if streams.writeJoinedAnalytics, err = transformation.Sink[*types.AnalyticsResult, error](&cfg.Streams.WriteJoinedAnalytics, streams.joinOrderPaymentAnalytics); err != nil {
 		return err
 	}
-	if streams.keyPaymentsForMultiJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyPaymentsForMultiJoin, streams.splitAnalyticsPayments.AddStream(), functions.multijoinanalyticsKeyPaymentsForMultiJoin); err != nil {
+	if streams.keyPaymentsForMultiJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyPaymentsForMultiJoin, streams.splitAnalyticsPayments.AddStream(), functions.keyPaymentsForMultiJoin); err != nil {
 		return err
 	}
 	if streams.analyticsShipments, err = transformation.Input[*types.AnalyticsEvent, any, error](&cfg.Streams.AnalyticsShipments, env); err != nil {
 		return err
 	}
-	if streams.keyShipmentsForMultiJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyShipmentsForMultiJoin, streams.analyticsShipments, functions.multijoinanalyticsKeyShipmentsForMultiJoin); err != nil {
+	if streams.keyShipmentsForMultiJoin, err = transformation.KeyBy[*types.AnalyticsEvent, string, *types.AnalyticsEvent](&cfg.Streams.KeyShipmentsForMultiJoin, streams.analyticsShipments, functions.keyShipmentsForMultiJoin); err != nil {
 		return err
 	}
-	if streams.multiJoinAnalyticsEvents, err = transformation.MultiJoin[string, *types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.MultiJoinAnalyticsEvents, streams.keyOrdersForMultiJoin, functions.multijoinanalyticsMultiJoinAnalyticsEvents); err != nil {
+	if streams.multiJoinAnalyticsEvents, err = transformation.MultiJoin[string, *types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.MultiJoinAnalyticsEvents, streams.keyOrdersForMultiJoin, functions.multiJoinAnalyticsEvents); err != nil {
 		return err
 	}
 	if err = transformation.MultiJoinLink[string, *types.AnalyticsEvent, *types.AnalyticsEvent, *types.AnalyticsResult](streams.multiJoinAnalyticsEvents, streams.keyPaymentsForMultiJoin); err != nil {
@@ -111,7 +111,7 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if err = transformation.MultiJoinLink[string, *types.AnalyticsEvent, *types.AnalyticsEvent, *types.AnalyticsResult](streams.multiJoinAnalyticsEvents, streams.keyShipmentsForMultiJoin); err != nil {
 		return err
 	}
-	if streams.routeAnalyticsResult, err = transformation.CaseStream[*types.AnalyticsResult](&cfg.Streams.RouteAnalyticsResult, streams.multiJoinAnalyticsEvents, functions.multijoinanalyticsRouteAnalyticsResult); err != nil {
+	if streams.routeAnalyticsResult, err = transformation.CaseStream[*types.AnalyticsResult](&cfg.Streams.RouteAnalyticsResult, streams.multiJoinAnalyticsEvents, functions.routeAnalyticsResult); err != nil {
 		return err
 	}
 	if streams.highValueAnalytics, err = transformation.WhenStream[*types.AnalyticsResult, *types.AnalyticsResult](&cfg.Streams.HighValueAnalytics, streams.routeAnalyticsResult); err != nil {
@@ -132,31 +132,31 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.mergeCycleAnalytics, err = transformation.Merge[*types.AnalyticsEvent](&cfg.Streams.MergeCycleAnalytics, streams.cycleAnalyticsInput, streams.cycleAnalyticsLink); err != nil {
 		return err
 	}
-	if streams.advanceCycleAnalytics, err = transformation.Map[*types.AnalyticsEvent, *types.AnalyticsEvent](&cfg.Streams.AdvanceCycleAnalytics, streams.mergeCycleAnalytics, functions.cycleanalyticsAdvanceCycleAnalytics); err != nil {
+	if streams.advanceCycleAnalytics, err = transformation.Map[*types.AnalyticsEvent, *types.AnalyticsEvent](&cfg.Streams.AdvanceCycleAnalytics, streams.mergeCycleAnalytics, functions.advanceCycleAnalytics); err != nil {
 		return err
 	}
 	if streams.splitCycleAnalytics, err = transformation.Split[*types.AnalyticsEvent](&cfg.Streams.SplitCycleAnalytics, streams.advanceCycleAnalytics); err != nil {
 		return err
 	}
-	if streams.completeCycleAnalytics, err = transformation.Filter[*types.AnalyticsEvent](&cfg.Streams.CompleteCycleAnalytics, streams.splitCycleAnalytics.AddStream(), functions.cycleanalyticsCompleteCycleAnalytics); err != nil {
+	if streams.completeCycleAnalytics, err = transformation.Filter[*types.AnalyticsEvent](&cfg.Streams.CompleteCycleAnalytics, streams.splitCycleAnalytics.AddStream(), functions.completeCycleAnalytics); err != nil {
 		return err
 	}
 	if streams.writeCycleAnalytics, err = transformation.Sink[*types.AnalyticsEvent, error](&cfg.Streams.WriteCycleAnalytics, streams.completeCycleAnalytics); err != nil {
 		return err
 	}
-	if streams.continueCycleAnalytics, err = transformation.Filter[*types.AnalyticsEvent](&cfg.Streams.ContinueCycleAnalytics, streams.splitCycleAnalytics.AddStream(), functions.cycleanalyticsContinueCycleAnalytics); err != nil {
+	if streams.continueCycleAnalytics, err = transformation.Filter[*types.AnalyticsEvent](&cfg.Streams.ContinueCycleAnalytics, streams.splitCycleAnalytics.AddStream(), functions.continueCycleAnalytics); err != nil {
 		return err
 	}
 	if streams.analyzeAnalyticsSubstream, err = transformation.SubStream[*types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.AnalyzeAnalyticsSubstream, env); err != nil {
 		return err
 	}
-	if streams.buildSubstreamAnalyticsResult, err = transformation.Map[*types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.BuildSubstreamAnalyticsResult, streams.analyzeAnalyticsSubstream, functions.substreamanalyticsBuildSubstreamAnalyticsResult); err != nil {
+	if streams.buildSubstreamAnalyticsResult, err = transformation.Map[*types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.BuildSubstreamAnalyticsResult, streams.analyzeAnalyticsSubstream, functions.buildSubstreamAnalyticsResult); err != nil {
 		return err
 	}
 	if streams.substreamAnalyticsInput, err = transformation.Input[*types.AnalyticsEvent, any, error](&cfg.Streams.SubstreamAnalyticsInput, env); err != nil {
 		return err
 	}
-	if streams.invokeAnalyticsSubstream, err = transformation.Map[*types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.InvokeAnalyticsSubstream, streams.substreamAnalyticsInput, functions.substreamanalyticsInvokeAnalyticsSubstream); err != nil {
+	if streams.invokeAnalyticsSubstream, err = transformation.Map[*types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.InvokeAnalyticsSubstream, streams.substreamAnalyticsInput, functions.invokeAnalyticsSubstream); err != nil {
 		return err
 	}
 	if streams.writeSubstreamAnalytics, err = transformation.Sink[*types.AnalyticsResult, error](&cfg.Streams.WriteSubstreamAnalytics, streams.invokeAnalyticsSubstream); err != nil {

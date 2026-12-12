@@ -2,6 +2,7 @@ package cycleanalytics
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -24,6 +25,6 @@ func (f *CompleteCycleAnalytics) Filter(_ context.Context, _ runtime.Stream, val
 // shared mutable state here without external synchronization.
 type CompleteCycleAnalyticsDependencies struct{}
 
-func MakeCompleteCycleAnalytics(ctx context.Context, env environment.ServiceEnvironment, _ *CompleteCycleAnalyticsDependencies) (*CompleteCycleAnalytics, error) {
+func MakeCompleteCycleAnalytics(ctx context.Context, cfg *runtimecfg.FilterStreamConfig, env environment.ServiceEnvironment, _ *CompleteCycleAnalyticsDependencies) (*CompleteCycleAnalytics, error) {
 	return &CompleteCycleAnalytics{}, nil
 }

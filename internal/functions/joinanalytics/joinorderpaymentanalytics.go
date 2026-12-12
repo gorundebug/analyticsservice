@@ -2,6 +2,7 @@ package joinanalytics
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -28,6 +29,6 @@ func (f *JoinOrderPaymentAnalytics) Join(ctx context.Context, _ runtime.Stream, 
 // shared mutable state here without external synchronization.
 type JoinOrderPaymentAnalyticsDependencies struct{}
 
-func MakeJoinOrderPaymentAnalytics(ctx context.Context, env environment.ServiceEnvironment, _ *JoinOrderPaymentAnalyticsDependencies) (*JoinOrderPaymentAnalytics, error) {
+func MakeJoinOrderPaymentAnalytics(ctx context.Context, cfg *runtimecfg.JoinStreamConfig, env environment.ServiceEnvironment, _ *JoinOrderPaymentAnalyticsDependencies) (*JoinOrderPaymentAnalytics, error) {
 	return &JoinOrderPaymentAnalytics{}, nil
 }

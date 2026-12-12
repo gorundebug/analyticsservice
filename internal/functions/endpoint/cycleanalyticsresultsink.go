@@ -3,6 +3,7 @@ package endpoint
 import (
 	"context"
 	"fmt"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	localsink "github.com/gorundebug/servicelib/datasink/localsink"
 	"github.com/gorundebug/servicelib/runtime"
@@ -72,6 +73,6 @@ func (ep *CycleAnalyticsResultSink) EndRequest(_ context.Context, _ runtime.Stre
 // shared mutable state here without external synchronization.
 type CycleAnalyticsResultSinkDependencies struct{}
 
-func MakeCycleAnalyticsResultSink(ctx context.Context, env environment.ServiceEnvironment, _ *CycleAnalyticsResultSinkDependencies) (*CycleAnalyticsResultSink, error) {
+func MakeCycleAnalyticsResultSink(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment, _ *CycleAnalyticsResultSinkDependencies) (*CycleAnalyticsResultSink, error) {
 	return &CycleAnalyticsResultSink{}, nil
 }

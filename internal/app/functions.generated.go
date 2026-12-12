@@ -8,6 +8,7 @@ import (
 
 	"github.com/gorundebug/servicelib/runtime"
 
+	config "github.com/gorundebug/analyticsservice/internal/config"
 	analytics "github.com/gorundebug/analyticsservice/internal/functions/analytics"
 	cron "github.com/gorundebug/analyticsservice/internal/functions/cron"
 	cycleanalytics "github.com/gorundebug/analyticsservice/internal/functions/cycleanalytics"
@@ -18,34 +19,34 @@ import (
 )
 
 type serviceFunctions struct {
-	analyticsCountOrderProcessed                    *analytics.CountOrderProcessed
-	joinanalyticsKeyOrdersForJoin                   *joinanalytics.KeyOrdersForJoin
-	multijoinanalyticsKeyOrdersForMultiJoin         *multijoinanalytics.KeyOrdersForMultiJoin
-	joinanalyticsKeyPaymentsForJoin                 *joinanalytics.KeyPaymentsForJoin
-	joinanalyticsJoinOrderPaymentAnalytics          *joinanalytics.JoinOrderPaymentAnalytics
-	multijoinanalyticsKeyPaymentsForMultiJoin       *multijoinanalytics.KeyPaymentsForMultiJoin
-	multijoinanalyticsKeyShipmentsForMultiJoin      *multijoinanalytics.KeyShipmentsForMultiJoin
-	multijoinanalyticsMultiJoinAnalyticsEvents      *multijoinanalytics.MultiJoinAnalyticsEvents
-	multijoinanalyticsRouteAnalyticsResult          *multijoinanalytics.RouteAnalyticsResult
-	cycleanalyticsAdvanceCycleAnalytics             *cycleanalytics.AdvanceCycleAnalytics
-	cycleanalyticsCompleteCycleAnalytics            *cycleanalytics.CompleteCycleAnalytics
-	cycleanalyticsContinueCycleAnalytics            *cycleanalytics.ContinueCycleAnalytics
-	substreamanalyticsBuildSubstreamAnalyticsResult *substreamanalytics.BuildSubstreamAnalyticsResult
-	substreamanalyticsInvokeAnalyticsSubstream      *substreamanalytics.InvokeAnalyticsSubstream
+	countOrderProcessed           *analytics.CountOrderProcessed
+	keyOrdersForJoin              *joinanalytics.KeyOrdersForJoin
+	keyOrdersForMultiJoin         *multijoinanalytics.KeyOrdersForMultiJoin
+	keyPaymentsForJoin            *joinanalytics.KeyPaymentsForJoin
+	joinOrderPaymentAnalytics     *joinanalytics.JoinOrderPaymentAnalytics
+	keyPaymentsForMultiJoin       *multijoinanalytics.KeyPaymentsForMultiJoin
+	keyShipmentsForMultiJoin      *multijoinanalytics.KeyShipmentsForMultiJoin
+	multiJoinAnalyticsEvents      *multijoinanalytics.MultiJoinAnalyticsEvents
+	routeAnalyticsResult          *multijoinanalytics.RouteAnalyticsResult
+	advanceCycleAnalytics         *cycleanalytics.AdvanceCycleAnalytics
+	completeCycleAnalytics        *cycleanalytics.CompleteCycleAnalytics
+	continueCycleAnalytics        *cycleanalytics.ContinueCycleAnalytics
+	buildSubstreamAnalyticsResult *substreamanalytics.BuildSubstreamAnalyticsResult
+	invokeAnalyticsSubstream      *substreamanalytics.InvokeAnalyticsSubstream
 
-	cronAnalyticsScheduleSource           *cron.AnalyticsScheduleSource
-	endpointOrderProcessedEndpointSource  *endpoint.OrderProcessedEndpointSource
-	endpointAnalyticsOrdersSource         *endpoint.AnalyticsOrdersSource
-	endpointAnalyticsPaymentsSource       *endpoint.AnalyticsPaymentsSource
-	endpointAnalyticsShipmentsSource      *endpoint.AnalyticsShipmentsSource
-	endpointCycleAnalyticsInputSource     *endpoint.CycleAnalyticsInputSource
-	endpointSubstreamAnalyticsInputSource *endpoint.SubstreamAnalyticsInputSource
+	analyticsSchedule       *cron.AnalyticsScheduleSource
+	consumeOrderProcessed   *endpoint.OrderProcessedEndpointSource
+	analyticsOrders         *endpoint.AnalyticsOrdersSource
+	analyticsPayments       *endpoint.AnalyticsPaymentsSource
+	analyticsShipments      *endpoint.AnalyticsShipmentsSource
+	cycleAnalyticsInput     *endpoint.CycleAnalyticsInputSource
+	substreamAnalyticsInput *endpoint.SubstreamAnalyticsInputSource
 
-	endpointCycleAnalyticsResultSink     *endpoint.CycleAnalyticsResultSink
-	endpointJoinedAnalyticsSink          *endpoint.JoinedAnalyticsSink
-	endpointHighValueAnalyticsSink       *endpoint.HighValueAnalyticsSink
-	endpointStandardAnalyticsSink        *endpoint.StandardAnalyticsSink
-	endpointSubstreamAnalyticsResultSink *endpoint.SubstreamAnalyticsResultSink
+	writeCycleAnalytics     *endpoint.CycleAnalyticsResultSink
+	writeJoinedAnalytics    *endpoint.JoinedAnalyticsSink
+	writeHighValueAnalytics *endpoint.HighValueAnalyticsSink
+	writeStandardAnalytics  *endpoint.StandardAnalyticsSink
+	writeSubstreamAnalytics *endpoint.SubstreamAnalyticsResultSink
 }
 
 type makerTaskGroup interface{ Go(func() error) }
@@ -74,10 +75,10 @@ func (g *serviceMakerGroup) Go(task func() error) {
 
 func (g *serviceMakerGroup) Wait() error { return g.group.Wait() }
 
-func (functions *serviceFunctions) initFunctions(ctx context.Context, env runtime.RuntimeEnvironment, makers *serviceMakers) error {
+func (functions *serviceFunctions) initFunctions(ctx context.Context, cfg *config.Config, env runtime.RuntimeEnvironment, makers *serviceMakers) error {
 
 	eg, egCtx := newServiceMakerGroup(ctx)
-	functions.scheduleFunctions(eg, egCtx, env, makers)
+	functions.scheduleFunctions(eg, egCtx, cfg, env, makers)
 	if err := eg.Wait(); err != nil {
 		return err
 	}
@@ -85,192 +86,192 @@ func (functions *serviceFunctions) initFunctions(ctx context.Context, env runtim
 	return nil
 }
 
-func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx context.Context, env runtime.RuntimeEnvironment, makers *serviceMakers) {
+func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx context.Context, cfg *config.Config, env runtime.RuntimeEnvironment, makers *serviceMakers) {
 
 	eg := tasks
 	egCtx := ctx
 
-	if makers.analyticsCountOrderProcessedMaker != nil {
+	if makers.countOrderProcessedMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.analyticsCountOrderProcessed, err = makers.analyticsCountOrderProcessedMaker(egCtx, env)
+			functions.countOrderProcessed, err = makers.countOrderProcessedMaker(egCtx, &cfg.Streams.CountOrderProcessed, env)
 			return err
 		})
 	}
-	if makers.joinanalyticsKeyOrdersForJoinMaker != nil {
+	if makers.keyOrdersForJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.joinanalyticsKeyOrdersForJoin, err = makers.joinanalyticsKeyOrdersForJoinMaker(egCtx, env)
+			functions.keyOrdersForJoin, err = makers.keyOrdersForJoinMaker(egCtx, &cfg.Streams.KeyOrdersForJoin, env)
 			return err
 		})
 	}
-	if makers.multijoinanalyticsKeyOrdersForMultiJoinMaker != nil {
+	if makers.keyOrdersForMultiJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.multijoinanalyticsKeyOrdersForMultiJoin, err = makers.multijoinanalyticsKeyOrdersForMultiJoinMaker(egCtx, env)
+			functions.keyOrdersForMultiJoin, err = makers.keyOrdersForMultiJoinMaker(egCtx, &cfg.Streams.KeyOrdersForMultiJoin, env)
 			return err
 		})
 	}
-	if makers.joinanalyticsKeyPaymentsForJoinMaker != nil {
+	if makers.keyPaymentsForJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.joinanalyticsKeyPaymentsForJoin, err = makers.joinanalyticsKeyPaymentsForJoinMaker(egCtx, env)
+			functions.keyPaymentsForJoin, err = makers.keyPaymentsForJoinMaker(egCtx, &cfg.Streams.KeyPaymentsForJoin, env)
 			return err
 		})
 	}
-	if makers.joinanalyticsJoinOrderPaymentAnalyticsMaker != nil {
+	if makers.joinOrderPaymentAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.joinanalyticsJoinOrderPaymentAnalytics, err = makers.joinanalyticsJoinOrderPaymentAnalyticsMaker(egCtx, env)
+			functions.joinOrderPaymentAnalytics, err = makers.joinOrderPaymentAnalyticsMaker(egCtx, &cfg.Streams.JoinOrderPaymentAnalytics, env)
 			return err
 		})
 	}
-	if makers.multijoinanalyticsKeyPaymentsForMultiJoinMaker != nil {
+	if makers.keyPaymentsForMultiJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.multijoinanalyticsKeyPaymentsForMultiJoin, err = makers.multijoinanalyticsKeyPaymentsForMultiJoinMaker(egCtx, env)
+			functions.keyPaymentsForMultiJoin, err = makers.keyPaymentsForMultiJoinMaker(egCtx, &cfg.Streams.KeyPaymentsForMultiJoin, env)
 			return err
 		})
 	}
-	if makers.multijoinanalyticsKeyShipmentsForMultiJoinMaker != nil {
+	if makers.keyShipmentsForMultiJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.multijoinanalyticsKeyShipmentsForMultiJoin, err = makers.multijoinanalyticsKeyShipmentsForMultiJoinMaker(egCtx, env)
+			functions.keyShipmentsForMultiJoin, err = makers.keyShipmentsForMultiJoinMaker(egCtx, &cfg.Streams.KeyShipmentsForMultiJoin, env)
 			return err
 		})
 	}
-	if makers.multijoinanalyticsMultiJoinAnalyticsEventsMaker != nil {
+	if makers.multiJoinAnalyticsEventsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.multijoinanalyticsMultiJoinAnalyticsEvents, err = makers.multijoinanalyticsMultiJoinAnalyticsEventsMaker(egCtx, env)
+			functions.multiJoinAnalyticsEvents, err = makers.multiJoinAnalyticsEventsMaker(egCtx, &cfg.Streams.MultiJoinAnalyticsEvents, env)
 			return err
 		})
 	}
-	if makers.multijoinanalyticsRouteAnalyticsResultMaker != nil {
+	if makers.routeAnalyticsResultMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.multijoinanalyticsRouteAnalyticsResult, err = makers.multijoinanalyticsRouteAnalyticsResultMaker(egCtx, env)
+			functions.routeAnalyticsResult, err = makers.routeAnalyticsResultMaker(egCtx, &cfg.Streams.RouteAnalyticsResult, env)
 			return err
 		})
 	}
-	if makers.cycleanalyticsAdvanceCycleAnalyticsMaker != nil {
+	if makers.advanceCycleAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.cycleanalyticsAdvanceCycleAnalytics, err = makers.cycleanalyticsAdvanceCycleAnalyticsMaker(egCtx, env)
+			functions.advanceCycleAnalytics, err = makers.advanceCycleAnalyticsMaker(egCtx, &cfg.Streams.AdvanceCycleAnalytics, env)
 			return err
 		})
 	}
-	if makers.cycleanalyticsCompleteCycleAnalyticsMaker != nil {
+	if makers.completeCycleAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.cycleanalyticsCompleteCycleAnalytics, err = makers.cycleanalyticsCompleteCycleAnalyticsMaker(egCtx, env)
+			functions.completeCycleAnalytics, err = makers.completeCycleAnalyticsMaker(egCtx, &cfg.Streams.CompleteCycleAnalytics, env)
 			return err
 		})
 	}
-	if makers.cycleanalyticsContinueCycleAnalyticsMaker != nil {
+	if makers.continueCycleAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.cycleanalyticsContinueCycleAnalytics, err = makers.cycleanalyticsContinueCycleAnalyticsMaker(egCtx, env)
+			functions.continueCycleAnalytics, err = makers.continueCycleAnalyticsMaker(egCtx, &cfg.Streams.ContinueCycleAnalytics, env)
 			return err
 		})
 	}
-	if makers.substreamanalyticsBuildSubstreamAnalyticsResultMaker != nil {
+	if makers.buildSubstreamAnalyticsResultMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.substreamanalyticsBuildSubstreamAnalyticsResult, err = makers.substreamanalyticsBuildSubstreamAnalyticsResultMaker(egCtx, env)
+			functions.buildSubstreamAnalyticsResult, err = makers.buildSubstreamAnalyticsResultMaker(egCtx, &cfg.Streams.BuildSubstreamAnalyticsResult, env)
 			return err
 		})
 	}
-	if makers.substreamanalyticsInvokeAnalyticsSubstreamMaker != nil {
+	if makers.invokeAnalyticsSubstreamMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.substreamanalyticsInvokeAnalyticsSubstream, err = makers.substreamanalyticsInvokeAnalyticsSubstreamMaker(egCtx, env)
-			return err
-		})
-	}
-
-	if makers.cronAnalyticsScheduleSourceMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.cronAnalyticsScheduleSource, err = makers.cronAnalyticsScheduleSourceMaker(egCtx, env)
-			return err
-		})
-	}
-	if makers.endpointOrderProcessedEndpointSourceMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.endpointOrderProcessedEndpointSource, err = makers.endpointOrderProcessedEndpointSourceMaker(egCtx, env)
-			return err
-		})
-	}
-	if makers.endpointAnalyticsOrdersSourceMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.endpointAnalyticsOrdersSource, err = makers.endpointAnalyticsOrdersSourceMaker(egCtx, env)
-			return err
-		})
-	}
-	if makers.endpointAnalyticsPaymentsSourceMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.endpointAnalyticsPaymentsSource, err = makers.endpointAnalyticsPaymentsSourceMaker(egCtx, env)
-			return err
-		})
-	}
-	if makers.endpointAnalyticsShipmentsSourceMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.endpointAnalyticsShipmentsSource, err = makers.endpointAnalyticsShipmentsSourceMaker(egCtx, env)
-			return err
-		})
-	}
-	if makers.endpointCycleAnalyticsInputSourceMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.endpointCycleAnalyticsInputSource, err = makers.endpointCycleAnalyticsInputSourceMaker(egCtx, env)
-			return err
-		})
-	}
-	if makers.endpointSubstreamAnalyticsInputSourceMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.endpointSubstreamAnalyticsInputSource, err = makers.endpointSubstreamAnalyticsInputSourceMaker(egCtx, env)
+			functions.invokeAnalyticsSubstream, err = makers.invokeAnalyticsSubstreamMaker(egCtx, &cfg.Streams.InvokeAnalyticsSubstream, env)
 			return err
 		})
 	}
 
-	if makers.endpointCycleAnalyticsResultSinkMaker != nil {
+	if makers.analyticsScheduleMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.endpointCycleAnalyticsResultSink, err = makers.endpointCycleAnalyticsResultSinkMaker(egCtx, env)
+			functions.analyticsSchedule, err = makers.analyticsScheduleMaker(egCtx, &cfg.Endpoints.AnalyticsSchedule, env)
 			return err
 		})
 	}
-	if makers.endpointJoinedAnalyticsSinkMaker != nil {
+	if makers.consumeOrderProcessedMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.endpointJoinedAnalyticsSink, err = makers.endpointJoinedAnalyticsSinkMaker(egCtx, env)
+			functions.consumeOrderProcessed, err = makers.consumeOrderProcessedMaker(egCtx, &cfg.Endpoints.OrderProcessed, env)
 			return err
 		})
 	}
-	if makers.endpointHighValueAnalyticsSinkMaker != nil {
+	if makers.analyticsOrdersMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.endpointHighValueAnalyticsSink, err = makers.endpointHighValueAnalyticsSinkMaker(egCtx, env)
+			functions.analyticsOrders, err = makers.analyticsOrdersMaker(egCtx, &cfg.Endpoints.AnalyticsOrders, env)
 			return err
 		})
 	}
-	if makers.endpointStandardAnalyticsSinkMaker != nil {
+	if makers.analyticsPaymentsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.endpointStandardAnalyticsSink, err = makers.endpointStandardAnalyticsSinkMaker(egCtx, env)
+			functions.analyticsPayments, err = makers.analyticsPaymentsMaker(egCtx, &cfg.Endpoints.AnalyticsPayments, env)
 			return err
 		})
 	}
-	if makers.endpointSubstreamAnalyticsResultSinkMaker != nil {
+	if makers.analyticsShipmentsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.endpointSubstreamAnalyticsResultSink, err = makers.endpointSubstreamAnalyticsResultSinkMaker(egCtx, env)
+			functions.analyticsShipments, err = makers.analyticsShipmentsMaker(egCtx, &cfg.Endpoints.AnalyticsShipments, env)
+			return err
+		})
+	}
+	if makers.cycleAnalyticsInputMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.cycleAnalyticsInput, err = makers.cycleAnalyticsInputMaker(egCtx, &cfg.Endpoints.CycleAnalyticsInput, env)
+			return err
+		})
+	}
+	if makers.substreamAnalyticsInputMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.substreamAnalyticsInput, err = makers.substreamAnalyticsInputMaker(egCtx, &cfg.Endpoints.SubstreamAnalyticsInput, env)
+			return err
+		})
+	}
+
+	if makers.writeCycleAnalyticsMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.writeCycleAnalytics, err = makers.writeCycleAnalyticsMaker(egCtx, &cfg.Endpoints.CycleAnalyticsResult, env)
+			return err
+		})
+	}
+	if makers.writeJoinedAnalyticsMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.writeJoinedAnalytics, err = makers.writeJoinedAnalyticsMaker(egCtx, &cfg.Endpoints.JoinedAnalytics, env)
+			return err
+		})
+	}
+	if makers.writeHighValueAnalyticsMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.writeHighValueAnalytics, err = makers.writeHighValueAnalyticsMaker(egCtx, &cfg.Endpoints.HighValueAnalytics, env)
+			return err
+		})
+	}
+	if makers.writeStandardAnalyticsMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.writeStandardAnalytics, err = makers.writeStandardAnalyticsMaker(egCtx, &cfg.Endpoints.StandardAnalytics, env)
+			return err
+		})
+	}
+	if makers.writeSubstreamAnalyticsMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.writeSubstreamAnalytics, err = makers.writeSubstreamAnalyticsMaker(egCtx, &cfg.Endpoints.SubstreamAnalyticsResult, env)
 			return err
 		})
 	}

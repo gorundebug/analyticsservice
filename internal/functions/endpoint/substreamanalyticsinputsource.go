@@ -2,6 +2,7 @@ package endpoint
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	localsource "github.com/gorundebug/servicelib/datasource/localsource"
 	"github.com/gorundebug/servicelib/runtime"
@@ -98,6 +99,6 @@ func (ep *SubstreamAnalyticsInputSource) EndRequest(_ context.Context, _ localso
 // shared mutable state here without external synchronization.
 type SubstreamAnalyticsInputSourceDependencies struct{}
 
-func MakeSubstreamAnalyticsInputSource(ctx context.Context, env environment.ServiceEnvironment, _ *SubstreamAnalyticsInputSourceDependencies) (*SubstreamAnalyticsInputSource, error) {
+func MakeSubstreamAnalyticsInputSource(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment, _ *SubstreamAnalyticsInputSourceDependencies) (*SubstreamAnalyticsInputSource, error) {
 	return &SubstreamAnalyticsInputSource{}, nil
 }

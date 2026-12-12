@@ -2,6 +2,7 @@ package analytics
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -32,7 +33,7 @@ func (f *CountOrderProcessed) Process(ctx context.Context, _ runtime.Stream, val
 // shared mutable state here without external synchronization.
 type CountOrderProcessedDependencies struct{}
 
-func MakeCountOrderProcessed(ctx context.Context, env environment.ServiceEnvironment, _ *CountOrderProcessedDependencies) (*CountOrderProcessed, error) {
+func MakeCountOrderProcessed(ctx context.Context, cfg *runtimecfg.ProcessStreamConfig, env environment.ServiceEnvironment, _ *CountOrderProcessedDependencies) (*CountOrderProcessed, error) {
 	counter, err := env.Metrics().Scope("analytics", nil).CounterVec(
 		"orders_total", "Number of processed orders by result",
 	)

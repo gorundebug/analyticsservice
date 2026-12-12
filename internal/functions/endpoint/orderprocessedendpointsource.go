@@ -3,6 +3,7 @@ package endpoint
 import (
 	"context"
 	"encoding/json"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	datasourcekafka "github.com/gorundebug/servicelib/datasource/kafka"
 	"github.com/gorundebug/servicelib/runtime"
@@ -108,6 +109,6 @@ func (ep *OrderProcessedEndpointSource) EndRequest(_ context.Context, _ datasour
 // shared mutable state here without external synchronization.
 type OrderProcessedEndpointSourceDependencies struct{}
 
-func MakeOrderProcessedEndpointSource(ctx context.Context, env environment.ServiceEnvironment, _ *OrderProcessedEndpointSourceDependencies) (*OrderProcessedEndpointSource, error) {
+func MakeOrderProcessedEndpointSource(ctx context.Context, cfg *runtimecfg.KafkaEndpointConfig, env environment.ServiceEnvironment, _ *OrderProcessedEndpointSourceDependencies) (*OrderProcessedEndpointSource, error) {
 	return &OrderProcessedEndpointSource{}, nil
 }

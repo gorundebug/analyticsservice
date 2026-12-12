@@ -2,6 +2,7 @@ package joinanalytics
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/datastruct"
@@ -25,6 +26,6 @@ func (f *KeyOrdersForJoin) KeyBy(ctx context.Context, _ runtime.Stream, value *t
 // shared mutable state here without external synchronization.
 type KeyOrdersForJoinDependencies struct{}
 
-func MakeKeyOrdersForJoin(ctx context.Context, env environment.ServiceEnvironment, _ *KeyOrdersForJoinDependencies) (*KeyOrdersForJoin, error) {
+func MakeKeyOrdersForJoin(ctx context.Context, cfg *runtimecfg.KeyByStreamConfig, env environment.ServiceEnvironment, _ *KeyOrdersForJoinDependencies) (*KeyOrdersForJoin, error) {
 	return &KeyOrdersForJoin{}, nil
 }

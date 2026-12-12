@@ -2,6 +2,7 @@ package multijoinanalytics
 
 import (
 	"context"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -34,6 +35,6 @@ func (f *MultiJoinAnalyticsEvents) MultiJoin(ctx context.Context, _ runtime.Stre
 // shared mutable state here without external synchronization.
 type MultiJoinAnalyticsEventsDependencies struct{}
 
-func MakeMultiJoinAnalyticsEvents(ctx context.Context, env environment.ServiceEnvironment, _ *MultiJoinAnalyticsEventsDependencies) (*MultiJoinAnalyticsEvents, error) {
+func MakeMultiJoinAnalyticsEvents(ctx context.Context, cfg *runtimecfg.MultiJoinStreamConfig, env environment.ServiceEnvironment, _ *MultiJoinAnalyticsEventsDependencies) (*MultiJoinAnalyticsEvents, error) {
 	return &MultiJoinAnalyticsEvents{}, nil
 }

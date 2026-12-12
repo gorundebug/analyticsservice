@@ -3,6 +3,7 @@ package endpoint
 import (
 	"context"
 	"fmt"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	localsink "github.com/gorundebug/servicelib/datasink/localsink"
 	"github.com/gorundebug/servicelib/runtime"
@@ -77,6 +78,6 @@ func (ep *JoinedAnalyticsSink) EndRequest(_ context.Context, _ runtime.Stream, e
 // shared mutable state here without external synchronization.
 type JoinedAnalyticsSinkDependencies struct{}
 
-func MakeJoinedAnalyticsSink(ctx context.Context, env environment.ServiceEnvironment, _ *JoinedAnalyticsSinkDependencies) (*JoinedAnalyticsSink, error) {
+func MakeJoinedAnalyticsSink(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment, _ *JoinedAnalyticsSinkDependencies) (*JoinedAnalyticsSink, error) {
 	return &JoinedAnalyticsSink{}, nil
 }

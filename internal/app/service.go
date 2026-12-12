@@ -7,6 +7,7 @@ import (
 
 	"github.com/gorundebug/servicelib/api"
 	"github.com/gorundebug/servicelib/runtime"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"github.com/gorundebug/servicelib/runtime/environment"
 	"github.com/gorundebug/servicelib/runtime/environment/log"
 	"github.com/gorundebug/servicelib/runtime/environment/metrics"
@@ -125,8 +126,9 @@ func (s *Service) customMakersInit(ctx context.Context) error {
 	if err := s.httpServerMakers(ctx); err != nil {
 		return err
 	}
-	s.makers.substreamanalyticsInvokeAnalyticsSubstreamMaker = func(
+	s.makers.invokeAnalyticsSubstreamMaker = func(
 		_ context.Context,
+		_ *runtimecfg.MapStreamConfig,
 		_ environment.ServiceEnvironment,
 	) (*substreamanalytics.InvokeAnalyticsSubstream, error) {
 		return substreamanalytics.NewInvokeAnalyticsSubstream(s.AnalyzeAnalyticsSubstream()), nil

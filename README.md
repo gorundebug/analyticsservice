@@ -18,7 +18,7 @@ structures for streams, makers, functions, endpoints, clients and servers.
 | --- | --- |
 | `streams.generated.go` | All streams, globally ordered construction, result bindings and cycle links. |
 | `makers.generated.go` | Business and transport constructors; defaults can be customized in `service.go`. |
-| `functions.generated.go` | One instance per shared business function; ordered initialization groups, parallel within each group. |
+| `functions.generated.go` | One instance per node or endpoint use; ordered initialization groups, parallel within each group. |
 | `endpoints.generated.go` | Endpoint adapters and independent consumers, even when their business function is shared. |
 | `clients.generated.go` | Outbound clients and connection cleanup. |
 | `servers.generated.go` | HTTP/gRPC registration, startup and transport draining. |
@@ -27,8 +27,8 @@ structures for streams, makers, functions, endpoints, clients and servers.
 | `service_serde.generated.go` | Serialization registry and custom serde lookup. |
 
 Pipelines group the model, not runtime ownership. Cross-pipeline connections use
-the same dependency order as connections within a pipeline. Shared functions are
-created once per service; an isolated Temporal Workflow graph owns its own instances.
+the same dependency order as connections within a pipeline. Each node creates its own function instance with its typed stream or endpoint
+config; an isolated Temporal Workflow graph owns its own instances.
 Customize business logic and makers in user-owned files, not generated files.
 
 ## Make commands
