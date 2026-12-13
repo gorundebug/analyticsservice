@@ -123,7 +123,7 @@ func (s *Service) httpServerMakers(ctx context.Context) error {
 // endpoint makers run. Use it to override default makers: gRPC server/client,
 // HTTP server/mux, serializers, etc. httpServerMakers is always called here to
 // ensure the HTTP makers are set before the pipeline is built.
-func (s *Service) customMakersInit(ctx context.Context) error {
+func (s *Service) customMakersInit(ctx context.Context, _ environment.ServiceEnvironment) error {
 	if err := s.httpServerMakers(ctx); err != nil {
 		return err
 	}

@@ -94,98 +94,98 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.countOrderProcessedMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.countOrderProcessed, err = makers.countOrderProcessedMaker(egCtx, &cfg.Streams.CountOrderProcessed, env)
+			functions.countOrderProcessed, err = makers.countOrderProcessedMaker(egCtx, &cfg.Streams.CountOrderProcessed, runtime.StreamMakerEnvironment(env, &cfg.Streams.CountOrderProcessed))
 			return err
 		})
 	}
 	if makers.keyOrdersForJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.keyOrdersForJoin, err = makers.keyOrdersForJoinMaker(egCtx, &cfg.Streams.KeyOrdersForJoin, env)
+			functions.keyOrdersForJoin, err = makers.keyOrdersForJoinMaker(egCtx, &cfg.Streams.KeyOrdersForJoin, runtime.StreamMakerEnvironment(env, &cfg.Streams.KeyOrdersForJoin))
 			return err
 		})
 	}
 	if makers.keyOrdersForMultiJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.keyOrdersForMultiJoin, err = makers.keyOrdersForMultiJoinMaker(egCtx, &cfg.Streams.KeyOrdersForMultiJoin, env)
+			functions.keyOrdersForMultiJoin, err = makers.keyOrdersForMultiJoinMaker(egCtx, &cfg.Streams.KeyOrdersForMultiJoin, runtime.StreamMakerEnvironment(env, &cfg.Streams.KeyOrdersForMultiJoin))
 			return err
 		})
 	}
 	if makers.keyPaymentsForJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.keyPaymentsForJoin, err = makers.keyPaymentsForJoinMaker(egCtx, &cfg.Streams.KeyPaymentsForJoin, env)
+			functions.keyPaymentsForJoin, err = makers.keyPaymentsForJoinMaker(egCtx, &cfg.Streams.KeyPaymentsForJoin, runtime.StreamMakerEnvironment(env, &cfg.Streams.KeyPaymentsForJoin))
 			return err
 		})
 	}
 	if makers.joinOrderPaymentAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.joinOrderPaymentAnalytics, err = makers.joinOrderPaymentAnalyticsMaker(egCtx, &cfg.Streams.JoinOrderPaymentAnalytics, env)
+			functions.joinOrderPaymentAnalytics, err = makers.joinOrderPaymentAnalyticsMaker(egCtx, &cfg.Streams.JoinOrderPaymentAnalytics, runtime.StreamMakerEnvironment(env, &cfg.Streams.JoinOrderPaymentAnalytics))
 			return err
 		})
 	}
 	if makers.keyPaymentsForMultiJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.keyPaymentsForMultiJoin, err = makers.keyPaymentsForMultiJoinMaker(egCtx, &cfg.Streams.KeyPaymentsForMultiJoin, env)
+			functions.keyPaymentsForMultiJoin, err = makers.keyPaymentsForMultiJoinMaker(egCtx, &cfg.Streams.KeyPaymentsForMultiJoin, runtime.StreamMakerEnvironment(env, &cfg.Streams.KeyPaymentsForMultiJoin))
 			return err
 		})
 	}
 	if makers.keyShipmentsForMultiJoinMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.keyShipmentsForMultiJoin, err = makers.keyShipmentsForMultiJoinMaker(egCtx, &cfg.Streams.KeyShipmentsForMultiJoin, env)
+			functions.keyShipmentsForMultiJoin, err = makers.keyShipmentsForMultiJoinMaker(egCtx, &cfg.Streams.KeyShipmentsForMultiJoin, runtime.StreamMakerEnvironment(env, &cfg.Streams.KeyShipmentsForMultiJoin))
 			return err
 		})
 	}
 	if makers.multiJoinAnalyticsEventsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.multiJoinAnalyticsEvents, err = makers.multiJoinAnalyticsEventsMaker(egCtx, &cfg.Streams.MultiJoinAnalyticsEvents, env)
+			functions.multiJoinAnalyticsEvents, err = makers.multiJoinAnalyticsEventsMaker(egCtx, &cfg.Streams.MultiJoinAnalyticsEvents, runtime.StreamMakerEnvironment(env, &cfg.Streams.MultiJoinAnalyticsEvents))
 			return err
 		})
 	}
 	if makers.routeAnalyticsResultMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.routeAnalyticsResult, err = makers.routeAnalyticsResultMaker(egCtx, &cfg.Streams.RouteAnalyticsResult, env)
+			functions.routeAnalyticsResult, err = makers.routeAnalyticsResultMaker(egCtx, &cfg.Streams.RouteAnalyticsResult, runtime.StreamMakerEnvironment(env, &cfg.Streams.RouteAnalyticsResult))
 			return err
 		})
 	}
 	if makers.advanceCycleAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.advanceCycleAnalytics, err = makers.advanceCycleAnalyticsMaker(egCtx, &cfg.Streams.AdvanceCycleAnalytics, env)
+			functions.advanceCycleAnalytics, err = makers.advanceCycleAnalyticsMaker(egCtx, &cfg.Streams.AdvanceCycleAnalytics, runtime.StreamMakerEnvironment(env, &cfg.Streams.AdvanceCycleAnalytics))
 			return err
 		})
 	}
 	if makers.completeCycleAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.completeCycleAnalytics, err = makers.completeCycleAnalyticsMaker(egCtx, &cfg.Streams.CompleteCycleAnalytics, env)
+			functions.completeCycleAnalytics, err = makers.completeCycleAnalyticsMaker(egCtx, &cfg.Streams.CompleteCycleAnalytics, runtime.StreamMakerEnvironment(env, &cfg.Streams.CompleteCycleAnalytics))
 			return err
 		})
 	}
 	if makers.continueCycleAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.continueCycleAnalytics, err = makers.continueCycleAnalyticsMaker(egCtx, &cfg.Streams.ContinueCycleAnalytics, env)
+			functions.continueCycleAnalytics, err = makers.continueCycleAnalyticsMaker(egCtx, &cfg.Streams.ContinueCycleAnalytics, runtime.StreamMakerEnvironment(env, &cfg.Streams.ContinueCycleAnalytics))
 			return err
 		})
 	}
 	if makers.buildSubstreamAnalyticsResultMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.buildSubstreamAnalyticsResult, err = makers.buildSubstreamAnalyticsResultMaker(egCtx, &cfg.Streams.BuildSubstreamAnalyticsResult, env)
+			functions.buildSubstreamAnalyticsResult, err = makers.buildSubstreamAnalyticsResultMaker(egCtx, &cfg.Streams.BuildSubstreamAnalyticsResult, runtime.StreamMakerEnvironment(env, &cfg.Streams.BuildSubstreamAnalyticsResult))
 			return err
 		})
 	}
 	if makers.invokeAnalyticsSubstreamMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.invokeAnalyticsSubstream, err = makers.invokeAnalyticsSubstreamMaker(egCtx, &cfg.Streams.InvokeAnalyticsSubstream, env)
+			functions.invokeAnalyticsSubstream, err = makers.invokeAnalyticsSubstreamMaker(egCtx, &cfg.Streams.InvokeAnalyticsSubstream, runtime.StreamMakerEnvironment(env, &cfg.Streams.InvokeAnalyticsSubstream))
 			return err
 		})
 	}
@@ -193,49 +193,49 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.analyticsScheduleMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.analyticsSchedule, err = makers.analyticsScheduleMaker(egCtx, &cfg.Endpoints.AnalyticsSchedule, env)
+			functions.analyticsSchedule, err = makers.analyticsScheduleMaker(egCtx, &cfg.Endpoints.AnalyticsSchedule, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.AnalyticsSchedule))
 			return err
 		})
 	}
 	if makers.consumeOrderProcessedMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.consumeOrderProcessed, err = makers.consumeOrderProcessedMaker(egCtx, &cfg.Endpoints.OrderProcessed, env)
+			functions.consumeOrderProcessed, err = makers.consumeOrderProcessedMaker(egCtx, &cfg.Endpoints.OrderProcessed, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.OrderProcessed))
 			return err
 		})
 	}
 	if makers.analyticsOrdersMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.analyticsOrders, err = makers.analyticsOrdersMaker(egCtx, &cfg.Endpoints.AnalyticsOrders, env)
+			functions.analyticsOrders, err = makers.analyticsOrdersMaker(egCtx, &cfg.Endpoints.AnalyticsOrders, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.AnalyticsOrders))
 			return err
 		})
 	}
 	if makers.analyticsPaymentsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.analyticsPayments, err = makers.analyticsPaymentsMaker(egCtx, &cfg.Endpoints.AnalyticsPayments, env)
+			functions.analyticsPayments, err = makers.analyticsPaymentsMaker(egCtx, &cfg.Endpoints.AnalyticsPayments, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.AnalyticsPayments))
 			return err
 		})
 	}
 	if makers.analyticsShipmentsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.analyticsShipments, err = makers.analyticsShipmentsMaker(egCtx, &cfg.Endpoints.AnalyticsShipments, env)
+			functions.analyticsShipments, err = makers.analyticsShipmentsMaker(egCtx, &cfg.Endpoints.AnalyticsShipments, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.AnalyticsShipments))
 			return err
 		})
 	}
 	if makers.cycleAnalyticsInputMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.cycleAnalyticsInput, err = makers.cycleAnalyticsInputMaker(egCtx, &cfg.Endpoints.CycleAnalyticsInput, env)
+			functions.cycleAnalyticsInput, err = makers.cycleAnalyticsInputMaker(egCtx, &cfg.Endpoints.CycleAnalyticsInput, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.CycleAnalyticsInput))
 			return err
 		})
 	}
 	if makers.substreamAnalyticsInputMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.substreamAnalyticsInput, err = makers.substreamAnalyticsInputMaker(egCtx, &cfg.Endpoints.SubstreamAnalyticsInput, env)
+			functions.substreamAnalyticsInput, err = makers.substreamAnalyticsInputMaker(egCtx, &cfg.Endpoints.SubstreamAnalyticsInput, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.SubstreamAnalyticsInput))
 			return err
 		})
 	}
@@ -243,35 +243,35 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 	if makers.writeCycleAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.writeCycleAnalytics, err = makers.writeCycleAnalyticsMaker(egCtx, &cfg.Endpoints.CycleAnalyticsResult, env)
+			functions.writeCycleAnalytics, err = makers.writeCycleAnalyticsMaker(egCtx, &cfg.Endpoints.CycleAnalyticsResult, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.CycleAnalyticsResult))
 			return err
 		})
 	}
 	if makers.writeJoinedAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.writeJoinedAnalytics, err = makers.writeJoinedAnalyticsMaker(egCtx, &cfg.Endpoints.JoinedAnalytics, env)
+			functions.writeJoinedAnalytics, err = makers.writeJoinedAnalyticsMaker(egCtx, &cfg.Endpoints.JoinedAnalytics, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.JoinedAnalytics))
 			return err
 		})
 	}
 	if makers.writeHighValueAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.writeHighValueAnalytics, err = makers.writeHighValueAnalyticsMaker(egCtx, &cfg.Endpoints.HighValueAnalytics, env)
+			functions.writeHighValueAnalytics, err = makers.writeHighValueAnalyticsMaker(egCtx, &cfg.Endpoints.HighValueAnalytics, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.HighValueAnalytics))
 			return err
 		})
 	}
 	if makers.writeStandardAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.writeStandardAnalytics, err = makers.writeStandardAnalyticsMaker(egCtx, &cfg.Endpoints.StandardAnalytics, env)
+			functions.writeStandardAnalytics, err = makers.writeStandardAnalyticsMaker(egCtx, &cfg.Endpoints.StandardAnalytics, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.StandardAnalytics))
 			return err
 		})
 	}
 	if makers.writeSubstreamAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.writeSubstreamAnalytics, err = makers.writeSubstreamAnalyticsMaker(egCtx, &cfg.Endpoints.SubstreamAnalyticsResult, env)
+			functions.writeSubstreamAnalytics, err = makers.writeSubstreamAnalyticsMaker(egCtx, &cfg.Endpoints.SubstreamAnalyticsResult, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.SubstreamAnalyticsResult))
 			return err
 		})
 	}

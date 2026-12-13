@@ -80,104 +80,118 @@ const (
 
 type Config struct {
 	Services struct {
-		AnalyticsService cfg.ServiceConfig `yaml:"analyticsService" mapstructure:"analyticsService"`
-	} `yaml:"services" mapstructure:"services"`
+		AnalyticsService cfg.ServiceConfig `yaml:"analyticsService" mapstructure:"analyticsService" json:"analyticsService"`
+	} `yaml:"services" mapstructure:"services" json:"services"`
 
 	Streams struct {
-		AdvanceCycleAnalytics         cfg.MapStreamConfig       `yaml:"advanceCycleAnalytics" mapstructure:"advanceCycleAnalytics"`
-		AnalyticsOrders               cfg.InputStreamConfig     `yaml:"analyticsOrders" mapstructure:"analyticsOrders"`
-		AnalyticsPayments             cfg.InputStreamConfig     `yaml:"analyticsPayments" mapstructure:"analyticsPayments"`
-		AnalyticsSchedule             cfg.InputStreamConfig     `yaml:"analyticsSchedule" mapstructure:"analyticsSchedule"`
-		AnalyticsShipments            cfg.InputStreamConfig     `yaml:"analyticsShipments" mapstructure:"analyticsShipments"`
-		AnalyzeAnalyticsSubstream     cfg.SubStreamConfig       `yaml:"analyzeAnalyticsSubstream" mapstructure:"analyzeAnalyticsSubstream"`
-		BuildSubstreamAnalyticsResult cfg.MapStreamConfig       `yaml:"buildSubstreamAnalyticsResult" mapstructure:"buildSubstreamAnalyticsResult"`
-		CompleteCycleAnalytics        cfg.FilterStreamConfig    `yaml:"completeCycleAnalytics" mapstructure:"completeCycleAnalytics"`
-		ConsumeOrderProcessed         cfg.InputStreamConfig     `yaml:"consumeOrderProcessed" mapstructure:"consumeOrderProcessed"`
-		ContinueCycleAnalytics        cfg.FilterStreamConfig    `yaml:"continueCycleAnalytics" mapstructure:"continueCycleAnalytics"`
-		CountOrderProcessed           cfg.ProcessStreamConfig   `yaml:"countOrderProcessed" mapstructure:"countOrderProcessed"`
-		CycleAnalyticsInput           cfg.InputStreamConfig     `yaml:"cycleAnalyticsInput" mapstructure:"cycleAnalyticsInput"`
-		CycleAnalyticsLink            cfg.CycleLinkStreamConfig `yaml:"cycleAnalyticsLink" mapstructure:"cycleAnalyticsLink"`
-		HighValueAnalytics            cfg.WhenStreamConfig      `yaml:"highValueAnalytics" mapstructure:"highValueAnalytics"`
-		InvokeAnalyticsSubstream      cfg.MapStreamConfig       `yaml:"invokeAnalyticsSubstream" mapstructure:"invokeAnalyticsSubstream"`
-		JoinOrderPaymentAnalytics     cfg.JoinStreamConfig      `yaml:"joinOrderPaymentAnalytics" mapstructure:"joinOrderPaymentAnalytics"`
-		KeyOrdersForJoin              cfg.KeyByStreamConfig     `yaml:"keyOrdersForJoin" mapstructure:"keyOrdersForJoin"`
-		KeyOrdersForMultiJoin         cfg.KeyByStreamConfig     `yaml:"keyOrdersForMultiJoin" mapstructure:"keyOrdersForMultiJoin"`
-		KeyPaymentsForJoin            cfg.KeyByStreamConfig     `yaml:"keyPaymentsForJoin" mapstructure:"keyPaymentsForJoin"`
-		KeyPaymentsForMultiJoin       cfg.KeyByStreamConfig     `yaml:"keyPaymentsForMultiJoin" mapstructure:"keyPaymentsForMultiJoin"`
-		KeyShipmentsForMultiJoin      cfg.KeyByStreamConfig     `yaml:"keyShipmentsForMultiJoin" mapstructure:"keyShipmentsForMultiJoin"`
-		MergeCycleAnalytics           cfg.MergeStreamConfig     `yaml:"mergeCycleAnalytics" mapstructure:"mergeCycleAnalytics"`
-		MultiJoinAnalyticsEvents      cfg.MultiJoinStreamConfig `yaml:"multiJoinAnalyticsEvents" mapstructure:"multiJoinAnalyticsEvents"`
-		RouteAnalyticsResult          cfg.CaseStreamConfig      `yaml:"routeAnalyticsResult" mapstructure:"routeAnalyticsResult"`
-		SplitAnalyticsOrders          cfg.SplitStreamConfig     `yaml:"splitAnalyticsOrders" mapstructure:"splitAnalyticsOrders"`
-		SplitAnalyticsPayments        cfg.SplitStreamConfig     `yaml:"splitAnalyticsPayments" mapstructure:"splitAnalyticsPayments"`
-		SplitCycleAnalytics           cfg.SplitStreamConfig     `yaml:"splitCycleAnalytics" mapstructure:"splitCycleAnalytics"`
-		StandardAnalytics             cfg.WhenStreamConfig      `yaml:"standardAnalytics" mapstructure:"standardAnalytics"`
-		SubstreamAnalyticsInput       cfg.InputStreamConfig     `yaml:"substreamAnalyticsInput" mapstructure:"substreamAnalyticsInput"`
-		WriteCycleAnalytics           cfg.SinkStreamConfig      `yaml:"writeCycleAnalytics" mapstructure:"writeCycleAnalytics"`
-		WriteHighValueAnalytics       cfg.SinkStreamConfig      `yaml:"writeHighValueAnalytics" mapstructure:"writeHighValueAnalytics"`
-		WriteJoinedAnalytics          cfg.SinkStreamConfig      `yaml:"writeJoinedAnalytics" mapstructure:"writeJoinedAnalytics"`
-		WriteStandardAnalytics        cfg.SinkStreamConfig      `yaml:"writeStandardAnalytics" mapstructure:"writeStandardAnalytics"`
-		WriteSubstreamAnalytics       cfg.SinkStreamConfig      `yaml:"writeSubstreamAnalytics" mapstructure:"writeSubstreamAnalytics"`
-	} `yaml:"streams" mapstructure:"streams"`
+		AdvanceCycleAnalytics         cfg.MapStreamConfig       `yaml:"advanceCycleAnalytics" mapstructure:"advanceCycleAnalytics" json:"advanceCycleAnalytics"`
+		AnalyticsOrders               cfg.InputStreamConfig     `yaml:"analyticsOrders" mapstructure:"analyticsOrders" json:"analyticsOrders"`
+		AnalyticsPayments             cfg.InputStreamConfig     `yaml:"analyticsPayments" mapstructure:"analyticsPayments" json:"analyticsPayments"`
+		AnalyticsSchedule             cfg.InputStreamConfig     `yaml:"analyticsSchedule" mapstructure:"analyticsSchedule" json:"analyticsSchedule"`
+		AnalyticsShipments            cfg.InputStreamConfig     `yaml:"analyticsShipments" mapstructure:"analyticsShipments" json:"analyticsShipments"`
+		AnalyzeAnalyticsSubstream     cfg.SubStreamConfig       `yaml:"analyzeAnalyticsSubstream" mapstructure:"analyzeAnalyticsSubstream" json:"analyzeAnalyticsSubstream"`
+		BuildSubstreamAnalyticsResult cfg.MapStreamConfig       `yaml:"buildSubstreamAnalyticsResult" mapstructure:"buildSubstreamAnalyticsResult" json:"buildSubstreamAnalyticsResult"`
+		CompleteCycleAnalytics        cfg.FilterStreamConfig    `yaml:"completeCycleAnalytics" mapstructure:"completeCycleAnalytics" json:"completeCycleAnalytics"`
+		ConsumeOrderProcessed         cfg.InputStreamConfig     `yaml:"consumeOrderProcessed" mapstructure:"consumeOrderProcessed" json:"consumeOrderProcessed"`
+		ContinueCycleAnalytics        cfg.FilterStreamConfig    `yaml:"continueCycleAnalytics" mapstructure:"continueCycleAnalytics" json:"continueCycleAnalytics"`
+		CountOrderProcessed           cfg.ProcessStreamConfig   `yaml:"countOrderProcessed" mapstructure:"countOrderProcessed" json:"countOrderProcessed"`
+		CycleAnalyticsInput           cfg.InputStreamConfig     `yaml:"cycleAnalyticsInput" mapstructure:"cycleAnalyticsInput" json:"cycleAnalyticsInput"`
+		CycleAnalyticsLink            cfg.CycleLinkStreamConfig `yaml:"cycleAnalyticsLink" mapstructure:"cycleAnalyticsLink" json:"cycleAnalyticsLink"`
+		HighValueAnalytics            cfg.WhenStreamConfig      `yaml:"highValueAnalytics" mapstructure:"highValueAnalytics" json:"highValueAnalytics"`
+		InvokeAnalyticsSubstream      cfg.MapStreamConfig       `yaml:"invokeAnalyticsSubstream" mapstructure:"invokeAnalyticsSubstream" json:"invokeAnalyticsSubstream"`
+		JoinOrderPaymentAnalytics     cfg.JoinStreamConfig      `yaml:"joinOrderPaymentAnalytics" mapstructure:"joinOrderPaymentAnalytics" json:"joinOrderPaymentAnalytics"`
+		KeyOrdersForJoin              cfg.KeyByStreamConfig     `yaml:"keyOrdersForJoin" mapstructure:"keyOrdersForJoin" json:"keyOrdersForJoin"`
+		KeyOrdersForMultiJoin         cfg.KeyByStreamConfig     `yaml:"keyOrdersForMultiJoin" mapstructure:"keyOrdersForMultiJoin" json:"keyOrdersForMultiJoin"`
+		KeyPaymentsForJoin            cfg.KeyByStreamConfig     `yaml:"keyPaymentsForJoin" mapstructure:"keyPaymentsForJoin" json:"keyPaymentsForJoin"`
+		KeyPaymentsForMultiJoin       cfg.KeyByStreamConfig     `yaml:"keyPaymentsForMultiJoin" mapstructure:"keyPaymentsForMultiJoin" json:"keyPaymentsForMultiJoin"`
+		KeyShipmentsForMultiJoin      cfg.KeyByStreamConfig     `yaml:"keyShipmentsForMultiJoin" mapstructure:"keyShipmentsForMultiJoin" json:"keyShipmentsForMultiJoin"`
+		MergeCycleAnalytics           cfg.MergeStreamConfig     `yaml:"mergeCycleAnalytics" mapstructure:"mergeCycleAnalytics" json:"mergeCycleAnalytics"`
+		MultiJoinAnalyticsEvents      cfg.MultiJoinStreamConfig `yaml:"multiJoinAnalyticsEvents" mapstructure:"multiJoinAnalyticsEvents" json:"multiJoinAnalyticsEvents"`
+		RouteAnalyticsResult          cfg.CaseStreamConfig      `yaml:"routeAnalyticsResult" mapstructure:"routeAnalyticsResult" json:"routeAnalyticsResult"`
+		SplitAnalyticsOrders          cfg.SplitStreamConfig     `yaml:"splitAnalyticsOrders" mapstructure:"splitAnalyticsOrders" json:"splitAnalyticsOrders"`
+		SplitAnalyticsPayments        cfg.SplitStreamConfig     `yaml:"splitAnalyticsPayments" mapstructure:"splitAnalyticsPayments" json:"splitAnalyticsPayments"`
+		SplitCycleAnalytics           cfg.SplitStreamConfig     `yaml:"splitCycleAnalytics" mapstructure:"splitCycleAnalytics" json:"splitCycleAnalytics"`
+		StandardAnalytics             cfg.WhenStreamConfig      `yaml:"standardAnalytics" mapstructure:"standardAnalytics" json:"standardAnalytics"`
+		SubstreamAnalyticsInput       cfg.InputStreamConfig     `yaml:"substreamAnalyticsInput" mapstructure:"substreamAnalyticsInput" json:"substreamAnalyticsInput"`
+		WriteCycleAnalytics           cfg.SinkStreamConfig      `yaml:"writeCycleAnalytics" mapstructure:"writeCycleAnalytics" json:"writeCycleAnalytics"`
+		WriteHighValueAnalytics       cfg.SinkStreamConfig      `yaml:"writeHighValueAnalytics" mapstructure:"writeHighValueAnalytics" json:"writeHighValueAnalytics"`
+		WriteJoinedAnalytics          cfg.SinkStreamConfig      `yaml:"writeJoinedAnalytics" mapstructure:"writeJoinedAnalytics" json:"writeJoinedAnalytics"`
+		WriteStandardAnalytics        cfg.SinkStreamConfig      `yaml:"writeStandardAnalytics" mapstructure:"writeStandardAnalytics" json:"writeStandardAnalytics"`
+		WriteSubstreamAnalytics       cfg.SinkStreamConfig      `yaml:"writeSubstreamAnalytics" mapstructure:"writeSubstreamAnalytics" json:"writeSubstreamAnalytics"`
+	} `yaml:"streams" mapstructure:"streams" json:"streams"`
 
 	DataConnectors struct {
-		AnalyticsFunctions cfg.CustomDataConnectorConfig `yaml:"analyticsFunctions" mapstructure:"analyticsFunctions"`
-		LocalCron          cfg.CronDataConnectorConfig   `yaml:"localCron" mapstructure:"localCron"`
-		OrderEvents        cfg.KafkaDataConnectorConfig  `yaml:"orderEvents" mapstructure:"orderEvents"`
-	} `yaml:"dataConnectors" mapstructure:"dataConnectors"`
+		AnalyticsFunctions cfg.CustomDataConnectorConfig `yaml:"analyticsFunctions" mapstructure:"analyticsFunctions" json:"analyticsFunctions"`
+		LocalCron          cfg.CronDataConnectorConfig   `yaml:"localCron" mapstructure:"localCron" json:"localCron"`
+		OrderEvents        cfg.KafkaDataConnectorConfig  `yaml:"orderEvents" mapstructure:"orderEvents" json:"orderEvents"`
+	} `yaml:"dataConnectors" mapstructure:"dataConnectors" json:"dataConnectors"`
 
 	Endpoints struct {
-		AnalyticsOrders cfg.CustomEndpointConfig `yaml:"analyticsOrders" mapstructure:"analyticsOrders"`
+		AnalyticsOrders cfg.CustomEndpointConfig `yaml:"analyticsOrders" mapstructure:"analyticsOrders" json:"analyticsOrders"`
 
-		AnalyticsPayments cfg.CustomEndpointConfig `yaml:"analyticsPayments" mapstructure:"analyticsPayments"`
+		AnalyticsPayments cfg.CustomEndpointConfig `yaml:"analyticsPayments" mapstructure:"analyticsPayments" json:"analyticsPayments"`
 
-		AnalyticsSchedule cfg.CronEndpointConfig `yaml:"analyticsSchedule" mapstructure:"analyticsSchedule"`
+		AnalyticsSchedule cfg.CronEndpointConfig `yaml:"analyticsSchedule" mapstructure:"analyticsSchedule" json:"analyticsSchedule"`
 
-		AnalyticsShipments cfg.CustomEndpointConfig `yaml:"analyticsShipments" mapstructure:"analyticsShipments"`
+		AnalyticsShipments cfg.CustomEndpointConfig `yaml:"analyticsShipments" mapstructure:"analyticsShipments" json:"analyticsShipments"`
 
-		CycleAnalyticsInput cfg.CustomEndpointConfig `yaml:"cycleAnalyticsInput" mapstructure:"cycleAnalyticsInput"`
+		CycleAnalyticsInput cfg.CustomEndpointConfig `yaml:"cycleAnalyticsInput" mapstructure:"cycleAnalyticsInput" json:"cycleAnalyticsInput"`
 
-		CycleAnalyticsResult cfg.CustomEndpointConfig `yaml:"cycleAnalyticsResult" mapstructure:"cycleAnalyticsResult"`
+		CycleAnalyticsResult cfg.CustomEndpointConfig `yaml:"cycleAnalyticsResult" mapstructure:"cycleAnalyticsResult" json:"cycleAnalyticsResult"`
 
-		HighValueAnalytics cfg.CustomEndpointConfig `yaml:"highValueAnalytics" mapstructure:"highValueAnalytics"`
+		HighValueAnalytics cfg.CustomEndpointConfig `yaml:"highValueAnalytics" mapstructure:"highValueAnalytics" json:"highValueAnalytics"`
 
-		JoinedAnalytics cfg.CustomEndpointConfig `yaml:"joinedAnalytics" mapstructure:"joinedAnalytics"`
+		JoinedAnalytics cfg.CustomEndpointConfig `yaml:"joinedAnalytics" mapstructure:"joinedAnalytics" json:"joinedAnalytics"`
 
-		OrderProcessed cfg.KafkaEndpointConfig `yaml:"orderProcessed" mapstructure:"orderProcessed"`
+		OrderProcessed cfg.KafkaEndpointConfig `yaml:"orderProcessed" mapstructure:"orderProcessed" json:"orderProcessed"`
 
-		StandardAnalytics cfg.CustomEndpointConfig `yaml:"standardAnalytics" mapstructure:"standardAnalytics"`
+		StandardAnalytics cfg.CustomEndpointConfig `yaml:"standardAnalytics" mapstructure:"standardAnalytics" json:"standardAnalytics"`
 
-		SubstreamAnalyticsInput cfg.CustomEndpointConfig `yaml:"substreamAnalyticsInput" mapstructure:"substreamAnalyticsInput"`
+		SubstreamAnalyticsInput cfg.CustomEndpointConfig `yaml:"substreamAnalyticsInput" mapstructure:"substreamAnalyticsInput" json:"substreamAnalyticsInput"`
 
-		SubstreamAnalyticsResult cfg.CustomEndpointConfig `yaml:"substreamAnalyticsResult" mapstructure:"substreamAnalyticsResult"`
-	} `yaml:"endpoints" mapstructure:"endpoints"`
+		SubstreamAnalyticsResult cfg.CustomEndpointConfig `yaml:"substreamAnalyticsResult" mapstructure:"substreamAnalyticsResult" json:"substreamAnalyticsResult"`
+	} `yaml:"endpoints" mapstructure:"endpoints" json:"endpoints"`
 
 	Pools struct {
-	} `yaml:"pools" mapstructure:"pools"`
+	} `yaml:"pools" mapstructure:"pools" json:"pools"`
 
 	Links struct {
-	} `yaml:"links" mapstructure:"links"`
+	} `yaml:"links" mapstructure:"links" json:"links"`
 
 	Modules struct {
-		InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-		Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model"`
-		OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
-	} `yaml:"modules" mapstructure:"modules"`
+		InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+		Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model" json:"model"`
+		OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
+	} `yaml:"modules" mapstructure:"modules" json:"modules"`
 
 	Types struct {
-		AnalyticsEvent  cfg.TypeConfig `yaml:"analyticsEvent" mapstructure:"analyticsEvent"`
-		AnalyticsKey    cfg.TypeConfig `yaml:"analyticsKey" mapstructure:"analyticsKey"`
-		AnalyticsResult cfg.TypeConfig `yaml:"analyticsResult" mapstructure:"analyticsResult"`
-		AutomationJob   cfg.TypeConfig `yaml:"automationJob" mapstructure:"automationJob"`
-		OrderProcessed  cfg.TypeConfig `yaml:"orderProcessed" mapstructure:"orderProcessed"`
-	} `yaml:"types" mapstructure:"types"`
+		AnalyticsEvent  cfg.TypeConfig `yaml:"analyticsEvent" mapstructure:"analyticsEvent" json:"analyticsEvent"`
+		AnalyticsKey    cfg.TypeConfig `yaml:"analyticsKey" mapstructure:"analyticsKey" json:"analyticsKey"`
+		AnalyticsResult cfg.TypeConfig `yaml:"analyticsResult" mapstructure:"analyticsResult" json:"analyticsResult"`
+		AutomationJob   cfg.TypeConfig `yaml:"automationJob" mapstructure:"automationJob" json:"automationJob"`
+		OrderProcessed  cfg.TypeConfig `yaml:"orderProcessed" mapstructure:"orderProcessed" json:"orderProcessed"`
+	} `yaml:"types" mapstructure:"types" json:"types"`
 
-	Custom     CustomConfig           `yaml:",inline" mapstructure:",squash"`
-	Properties map[string]interface{} `yaml:",inline" mapstructure:",remain"`
+	Custom             CustomConfig `yaml:",inline" mapstructure:",squash" json:"custom"`
+	cfg.PropertyHolder `yaml:"-" mapstructure:"-" json:"-"`
 }
 
-func (c *Config) GetProperty(name string) interface{} {
-	return c.Properties[name]
+func (c *Config) UnmarshalJSON(data []byte) error {
+	type fields Config
+	return cfg.DecodeConfigurationJSON(data, (*fields)(c))
+}
+func (c Config) MarshalJSON() ([]byte, error) {
+	type fields Config
+	return cfg.EncodeConfigurationJSON(fields(c), c.Properties())
+}
+
+func (c *Config) UnmarshalYAML(unmarshal func(any) error) error {
+	type fields Config
+	return cfg.DecodeConfigurationYAML(unmarshal, (*fields)(c))
+}
+func (c Config) MarshalYAML() (any, error) {
+	type fields Config
+	return cfg.EncodeConfigurationYAML(fields(c), c.Properties())
 }
 
 func (c *Config) GetServices() []*cfg.ServiceConfig {
@@ -789,7 +803,7 @@ func (c *Config) applySubstreamAnalyticsResultEnabled() error {
 func MakeConfig() *Config {
 	return &Config{
 		Services: struct {
-			AnalyticsService cfg.ServiceConfig `yaml:"analyticsService" mapstructure:"analyticsService"`
+			AnalyticsService cfg.ServiceConfig `yaml:"analyticsService" mapstructure:"analyticsService" json:"analyticsService"`
 		}{
 			AnalyticsService: cfg.ServiceConfig{
 				ID:    analyticsServiceServiceID,
@@ -814,40 +828,40 @@ func MakeConfig() *Config {
 			},
 		},
 		Streams: struct {
-			AdvanceCycleAnalytics         cfg.MapStreamConfig       `yaml:"advanceCycleAnalytics" mapstructure:"advanceCycleAnalytics"`
-			AnalyticsOrders               cfg.InputStreamConfig     `yaml:"analyticsOrders" mapstructure:"analyticsOrders"`
-			AnalyticsPayments             cfg.InputStreamConfig     `yaml:"analyticsPayments" mapstructure:"analyticsPayments"`
-			AnalyticsSchedule             cfg.InputStreamConfig     `yaml:"analyticsSchedule" mapstructure:"analyticsSchedule"`
-			AnalyticsShipments            cfg.InputStreamConfig     `yaml:"analyticsShipments" mapstructure:"analyticsShipments"`
-			AnalyzeAnalyticsSubstream     cfg.SubStreamConfig       `yaml:"analyzeAnalyticsSubstream" mapstructure:"analyzeAnalyticsSubstream"`
-			BuildSubstreamAnalyticsResult cfg.MapStreamConfig       `yaml:"buildSubstreamAnalyticsResult" mapstructure:"buildSubstreamAnalyticsResult"`
-			CompleteCycleAnalytics        cfg.FilterStreamConfig    `yaml:"completeCycleAnalytics" mapstructure:"completeCycleAnalytics"`
-			ConsumeOrderProcessed         cfg.InputStreamConfig     `yaml:"consumeOrderProcessed" mapstructure:"consumeOrderProcessed"`
-			ContinueCycleAnalytics        cfg.FilterStreamConfig    `yaml:"continueCycleAnalytics" mapstructure:"continueCycleAnalytics"`
-			CountOrderProcessed           cfg.ProcessStreamConfig   `yaml:"countOrderProcessed" mapstructure:"countOrderProcessed"`
-			CycleAnalyticsInput           cfg.InputStreamConfig     `yaml:"cycleAnalyticsInput" mapstructure:"cycleAnalyticsInput"`
-			CycleAnalyticsLink            cfg.CycleLinkStreamConfig `yaml:"cycleAnalyticsLink" mapstructure:"cycleAnalyticsLink"`
-			HighValueAnalytics            cfg.WhenStreamConfig      `yaml:"highValueAnalytics" mapstructure:"highValueAnalytics"`
-			InvokeAnalyticsSubstream      cfg.MapStreamConfig       `yaml:"invokeAnalyticsSubstream" mapstructure:"invokeAnalyticsSubstream"`
-			JoinOrderPaymentAnalytics     cfg.JoinStreamConfig      `yaml:"joinOrderPaymentAnalytics" mapstructure:"joinOrderPaymentAnalytics"`
-			KeyOrdersForJoin              cfg.KeyByStreamConfig     `yaml:"keyOrdersForJoin" mapstructure:"keyOrdersForJoin"`
-			KeyOrdersForMultiJoin         cfg.KeyByStreamConfig     `yaml:"keyOrdersForMultiJoin" mapstructure:"keyOrdersForMultiJoin"`
-			KeyPaymentsForJoin            cfg.KeyByStreamConfig     `yaml:"keyPaymentsForJoin" mapstructure:"keyPaymentsForJoin"`
-			KeyPaymentsForMultiJoin       cfg.KeyByStreamConfig     `yaml:"keyPaymentsForMultiJoin" mapstructure:"keyPaymentsForMultiJoin"`
-			KeyShipmentsForMultiJoin      cfg.KeyByStreamConfig     `yaml:"keyShipmentsForMultiJoin" mapstructure:"keyShipmentsForMultiJoin"`
-			MergeCycleAnalytics           cfg.MergeStreamConfig     `yaml:"mergeCycleAnalytics" mapstructure:"mergeCycleAnalytics"`
-			MultiJoinAnalyticsEvents      cfg.MultiJoinStreamConfig `yaml:"multiJoinAnalyticsEvents" mapstructure:"multiJoinAnalyticsEvents"`
-			RouteAnalyticsResult          cfg.CaseStreamConfig      `yaml:"routeAnalyticsResult" mapstructure:"routeAnalyticsResult"`
-			SplitAnalyticsOrders          cfg.SplitStreamConfig     `yaml:"splitAnalyticsOrders" mapstructure:"splitAnalyticsOrders"`
-			SplitAnalyticsPayments        cfg.SplitStreamConfig     `yaml:"splitAnalyticsPayments" mapstructure:"splitAnalyticsPayments"`
-			SplitCycleAnalytics           cfg.SplitStreamConfig     `yaml:"splitCycleAnalytics" mapstructure:"splitCycleAnalytics"`
-			StandardAnalytics             cfg.WhenStreamConfig      `yaml:"standardAnalytics" mapstructure:"standardAnalytics"`
-			SubstreamAnalyticsInput       cfg.InputStreamConfig     `yaml:"substreamAnalyticsInput" mapstructure:"substreamAnalyticsInput"`
-			WriteCycleAnalytics           cfg.SinkStreamConfig      `yaml:"writeCycleAnalytics" mapstructure:"writeCycleAnalytics"`
-			WriteHighValueAnalytics       cfg.SinkStreamConfig      `yaml:"writeHighValueAnalytics" mapstructure:"writeHighValueAnalytics"`
-			WriteJoinedAnalytics          cfg.SinkStreamConfig      `yaml:"writeJoinedAnalytics" mapstructure:"writeJoinedAnalytics"`
-			WriteStandardAnalytics        cfg.SinkStreamConfig      `yaml:"writeStandardAnalytics" mapstructure:"writeStandardAnalytics"`
-			WriteSubstreamAnalytics       cfg.SinkStreamConfig      `yaml:"writeSubstreamAnalytics" mapstructure:"writeSubstreamAnalytics"`
+			AdvanceCycleAnalytics         cfg.MapStreamConfig       `yaml:"advanceCycleAnalytics" mapstructure:"advanceCycleAnalytics" json:"advanceCycleAnalytics"`
+			AnalyticsOrders               cfg.InputStreamConfig     `yaml:"analyticsOrders" mapstructure:"analyticsOrders" json:"analyticsOrders"`
+			AnalyticsPayments             cfg.InputStreamConfig     `yaml:"analyticsPayments" mapstructure:"analyticsPayments" json:"analyticsPayments"`
+			AnalyticsSchedule             cfg.InputStreamConfig     `yaml:"analyticsSchedule" mapstructure:"analyticsSchedule" json:"analyticsSchedule"`
+			AnalyticsShipments            cfg.InputStreamConfig     `yaml:"analyticsShipments" mapstructure:"analyticsShipments" json:"analyticsShipments"`
+			AnalyzeAnalyticsSubstream     cfg.SubStreamConfig       `yaml:"analyzeAnalyticsSubstream" mapstructure:"analyzeAnalyticsSubstream" json:"analyzeAnalyticsSubstream"`
+			BuildSubstreamAnalyticsResult cfg.MapStreamConfig       `yaml:"buildSubstreamAnalyticsResult" mapstructure:"buildSubstreamAnalyticsResult" json:"buildSubstreamAnalyticsResult"`
+			CompleteCycleAnalytics        cfg.FilterStreamConfig    `yaml:"completeCycleAnalytics" mapstructure:"completeCycleAnalytics" json:"completeCycleAnalytics"`
+			ConsumeOrderProcessed         cfg.InputStreamConfig     `yaml:"consumeOrderProcessed" mapstructure:"consumeOrderProcessed" json:"consumeOrderProcessed"`
+			ContinueCycleAnalytics        cfg.FilterStreamConfig    `yaml:"continueCycleAnalytics" mapstructure:"continueCycleAnalytics" json:"continueCycleAnalytics"`
+			CountOrderProcessed           cfg.ProcessStreamConfig   `yaml:"countOrderProcessed" mapstructure:"countOrderProcessed" json:"countOrderProcessed"`
+			CycleAnalyticsInput           cfg.InputStreamConfig     `yaml:"cycleAnalyticsInput" mapstructure:"cycleAnalyticsInput" json:"cycleAnalyticsInput"`
+			CycleAnalyticsLink            cfg.CycleLinkStreamConfig `yaml:"cycleAnalyticsLink" mapstructure:"cycleAnalyticsLink" json:"cycleAnalyticsLink"`
+			HighValueAnalytics            cfg.WhenStreamConfig      `yaml:"highValueAnalytics" mapstructure:"highValueAnalytics" json:"highValueAnalytics"`
+			InvokeAnalyticsSubstream      cfg.MapStreamConfig       `yaml:"invokeAnalyticsSubstream" mapstructure:"invokeAnalyticsSubstream" json:"invokeAnalyticsSubstream"`
+			JoinOrderPaymentAnalytics     cfg.JoinStreamConfig      `yaml:"joinOrderPaymentAnalytics" mapstructure:"joinOrderPaymentAnalytics" json:"joinOrderPaymentAnalytics"`
+			KeyOrdersForJoin              cfg.KeyByStreamConfig     `yaml:"keyOrdersForJoin" mapstructure:"keyOrdersForJoin" json:"keyOrdersForJoin"`
+			KeyOrdersForMultiJoin         cfg.KeyByStreamConfig     `yaml:"keyOrdersForMultiJoin" mapstructure:"keyOrdersForMultiJoin" json:"keyOrdersForMultiJoin"`
+			KeyPaymentsForJoin            cfg.KeyByStreamConfig     `yaml:"keyPaymentsForJoin" mapstructure:"keyPaymentsForJoin" json:"keyPaymentsForJoin"`
+			KeyPaymentsForMultiJoin       cfg.KeyByStreamConfig     `yaml:"keyPaymentsForMultiJoin" mapstructure:"keyPaymentsForMultiJoin" json:"keyPaymentsForMultiJoin"`
+			KeyShipmentsForMultiJoin      cfg.KeyByStreamConfig     `yaml:"keyShipmentsForMultiJoin" mapstructure:"keyShipmentsForMultiJoin" json:"keyShipmentsForMultiJoin"`
+			MergeCycleAnalytics           cfg.MergeStreamConfig     `yaml:"mergeCycleAnalytics" mapstructure:"mergeCycleAnalytics" json:"mergeCycleAnalytics"`
+			MultiJoinAnalyticsEvents      cfg.MultiJoinStreamConfig `yaml:"multiJoinAnalyticsEvents" mapstructure:"multiJoinAnalyticsEvents" json:"multiJoinAnalyticsEvents"`
+			RouteAnalyticsResult          cfg.CaseStreamConfig      `yaml:"routeAnalyticsResult" mapstructure:"routeAnalyticsResult" json:"routeAnalyticsResult"`
+			SplitAnalyticsOrders          cfg.SplitStreamConfig     `yaml:"splitAnalyticsOrders" mapstructure:"splitAnalyticsOrders" json:"splitAnalyticsOrders"`
+			SplitAnalyticsPayments        cfg.SplitStreamConfig     `yaml:"splitAnalyticsPayments" mapstructure:"splitAnalyticsPayments" json:"splitAnalyticsPayments"`
+			SplitCycleAnalytics           cfg.SplitStreamConfig     `yaml:"splitCycleAnalytics" mapstructure:"splitCycleAnalytics" json:"splitCycleAnalytics"`
+			StandardAnalytics             cfg.WhenStreamConfig      `yaml:"standardAnalytics" mapstructure:"standardAnalytics" json:"standardAnalytics"`
+			SubstreamAnalyticsInput       cfg.InputStreamConfig     `yaml:"substreamAnalyticsInput" mapstructure:"substreamAnalyticsInput" json:"substreamAnalyticsInput"`
+			WriteCycleAnalytics           cfg.SinkStreamConfig      `yaml:"writeCycleAnalytics" mapstructure:"writeCycleAnalytics" json:"writeCycleAnalytics"`
+			WriteHighValueAnalytics       cfg.SinkStreamConfig      `yaml:"writeHighValueAnalytics" mapstructure:"writeHighValueAnalytics" json:"writeHighValueAnalytics"`
+			WriteJoinedAnalytics          cfg.SinkStreamConfig      `yaml:"writeJoinedAnalytics" mapstructure:"writeJoinedAnalytics" json:"writeJoinedAnalytics"`
+			WriteStandardAnalytics        cfg.SinkStreamConfig      `yaml:"writeStandardAnalytics" mapstructure:"writeStandardAnalytics" json:"writeStandardAnalytics"`
+			WriteSubstreamAnalytics       cfg.SinkStreamConfig      `yaml:"writeSubstreamAnalytics" mapstructure:"writeSubstreamAnalytics" json:"writeSubstreamAnalytics"`
 		}{
 			AdvanceCycleAnalytics: cfg.MapStreamConfig{
 				ID:                  advanceCycleAnalyticsStreamID,
@@ -1277,9 +1291,9 @@ func MakeConfig() *Config {
 			},
 		},
 		DataConnectors: struct {
-			AnalyticsFunctions cfg.CustomDataConnectorConfig `yaml:"analyticsFunctions" mapstructure:"analyticsFunctions"`
-			LocalCron          cfg.CronDataConnectorConfig   `yaml:"localCron" mapstructure:"localCron"`
-			OrderEvents        cfg.KafkaDataConnectorConfig  `yaml:"orderEvents" mapstructure:"orderEvents"`
+			AnalyticsFunctions cfg.CustomDataConnectorConfig `yaml:"analyticsFunctions" mapstructure:"analyticsFunctions" json:"analyticsFunctions"`
+			LocalCron          cfg.CronDataConnectorConfig   `yaml:"localCron" mapstructure:"localCron" json:"localCron"`
+			OrderEvents        cfg.KafkaDataConnectorConfig  `yaml:"orderEvents" mapstructure:"orderEvents" json:"orderEvents"`
 		}{
 			AnalyticsFunctions: cfg.CustomDataConnectorConfig{
 				ID:             analyticsFunctionsConnectorID,
@@ -1305,18 +1319,18 @@ func MakeConfig() *Config {
 			},
 		},
 		Endpoints: struct {
-			AnalyticsOrders          cfg.CustomEndpointConfig `yaml:"analyticsOrders" mapstructure:"analyticsOrders"`
-			AnalyticsPayments        cfg.CustomEndpointConfig `yaml:"analyticsPayments" mapstructure:"analyticsPayments"`
-			AnalyticsSchedule        cfg.CronEndpointConfig   `yaml:"analyticsSchedule" mapstructure:"analyticsSchedule"`
-			AnalyticsShipments       cfg.CustomEndpointConfig `yaml:"analyticsShipments" mapstructure:"analyticsShipments"`
-			CycleAnalyticsInput      cfg.CustomEndpointConfig `yaml:"cycleAnalyticsInput" mapstructure:"cycleAnalyticsInput"`
-			CycleAnalyticsResult     cfg.CustomEndpointConfig `yaml:"cycleAnalyticsResult" mapstructure:"cycleAnalyticsResult"`
-			HighValueAnalytics       cfg.CustomEndpointConfig `yaml:"highValueAnalytics" mapstructure:"highValueAnalytics"`
-			JoinedAnalytics          cfg.CustomEndpointConfig `yaml:"joinedAnalytics" mapstructure:"joinedAnalytics"`
-			OrderProcessed           cfg.KafkaEndpointConfig  `yaml:"orderProcessed" mapstructure:"orderProcessed"`
-			StandardAnalytics        cfg.CustomEndpointConfig `yaml:"standardAnalytics" mapstructure:"standardAnalytics"`
-			SubstreamAnalyticsInput  cfg.CustomEndpointConfig `yaml:"substreamAnalyticsInput" mapstructure:"substreamAnalyticsInput"`
-			SubstreamAnalyticsResult cfg.CustomEndpointConfig `yaml:"substreamAnalyticsResult" mapstructure:"substreamAnalyticsResult"`
+			AnalyticsOrders          cfg.CustomEndpointConfig `yaml:"analyticsOrders" mapstructure:"analyticsOrders" json:"analyticsOrders"`
+			AnalyticsPayments        cfg.CustomEndpointConfig `yaml:"analyticsPayments" mapstructure:"analyticsPayments" json:"analyticsPayments"`
+			AnalyticsSchedule        cfg.CronEndpointConfig   `yaml:"analyticsSchedule" mapstructure:"analyticsSchedule" json:"analyticsSchedule"`
+			AnalyticsShipments       cfg.CustomEndpointConfig `yaml:"analyticsShipments" mapstructure:"analyticsShipments" json:"analyticsShipments"`
+			CycleAnalyticsInput      cfg.CustomEndpointConfig `yaml:"cycleAnalyticsInput" mapstructure:"cycleAnalyticsInput" json:"cycleAnalyticsInput"`
+			CycleAnalyticsResult     cfg.CustomEndpointConfig `yaml:"cycleAnalyticsResult" mapstructure:"cycleAnalyticsResult" json:"cycleAnalyticsResult"`
+			HighValueAnalytics       cfg.CustomEndpointConfig `yaml:"highValueAnalytics" mapstructure:"highValueAnalytics" json:"highValueAnalytics"`
+			JoinedAnalytics          cfg.CustomEndpointConfig `yaml:"joinedAnalytics" mapstructure:"joinedAnalytics" json:"joinedAnalytics"`
+			OrderProcessed           cfg.KafkaEndpointConfig  `yaml:"orderProcessed" mapstructure:"orderProcessed" json:"orderProcessed"`
+			StandardAnalytics        cfg.CustomEndpointConfig `yaml:"standardAnalytics" mapstructure:"standardAnalytics" json:"standardAnalytics"`
+			SubstreamAnalyticsInput  cfg.CustomEndpointConfig `yaml:"substreamAnalyticsInput" mapstructure:"substreamAnalyticsInput" json:"substreamAnalyticsInput"`
+			SubstreamAnalyticsResult cfg.CustomEndpointConfig `yaml:"substreamAnalyticsResult" mapstructure:"substreamAnalyticsResult" json:"substreamAnalyticsResult"`
 		}{
 			AnalyticsOrders: cfg.CustomEndpointConfig{
 				Enabled:             true,
@@ -1452,9 +1466,9 @@ func MakeConfig() *Config {
 		Links: struct {
 		}{},
 		Modules: struct {
-			InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi"`
-			Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model"`
-			OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi"`
+			InventoryServiceApi cfg.ModuleConfig `yaml:"inventoryServiceApi" mapstructure:"inventoryServiceApi" json:"inventoryServiceApi"`
+			Model               cfg.ModuleConfig `yaml:"model" mapstructure:"model" json:"model"`
+			OrderServiceApi     cfg.ModuleConfig `yaml:"orderServiceApi" mapstructure:"orderServiceApi" json:"orderServiceApi"`
 		}{
 			InventoryServiceApi: cfg.ModuleConfig{
 				Name: "inventory_service_api",
@@ -1470,11 +1484,11 @@ func MakeConfig() *Config {
 			},
 		},
 		Types: struct {
-			AnalyticsEvent  cfg.TypeConfig `yaml:"analyticsEvent" mapstructure:"analyticsEvent"`
-			AnalyticsKey    cfg.TypeConfig `yaml:"analyticsKey" mapstructure:"analyticsKey"`
-			AnalyticsResult cfg.TypeConfig `yaml:"analyticsResult" mapstructure:"analyticsResult"`
-			AutomationJob   cfg.TypeConfig `yaml:"automationJob" mapstructure:"automationJob"`
-			OrderProcessed  cfg.TypeConfig `yaml:"orderProcessed" mapstructure:"orderProcessed"`
+			AnalyticsEvent  cfg.TypeConfig `yaml:"analyticsEvent" mapstructure:"analyticsEvent" json:"analyticsEvent"`
+			AnalyticsKey    cfg.TypeConfig `yaml:"analyticsKey" mapstructure:"analyticsKey" json:"analyticsKey"`
+			AnalyticsResult cfg.TypeConfig `yaml:"analyticsResult" mapstructure:"analyticsResult" json:"analyticsResult"`
+			AutomationJob   cfg.TypeConfig `yaml:"automationJob" mapstructure:"automationJob" json:"automationJob"`
+			OrderProcessed  cfg.TypeConfig `yaml:"orderProcessed" mapstructure:"orderProcessed" json:"orderProcessed"`
 		}{
 			AnalyticsEvent: cfg.TypeConfig{
 				Name:             "AnalyticsEvent",

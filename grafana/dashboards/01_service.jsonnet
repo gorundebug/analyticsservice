@@ -113,5 +113,39 @@ lib.dashboard(
       w=12, h=8,
       unit='ops',
     ),
+    lib.row('Configuration Listeners'),
+    lib.ts(
+      title='Listener Verification Failures',
+      targets=[lib.rate(
+        'service_config_listener_updates_total',
+        '%s, phase="verify", event=~"error|panic"' % serviceFilter,
+        '{{service}} / {{instance}} / {{node_kind}} {{node}} / {{listener}} / {{event}}'
+      )],
+      w=12, h=8, unit='ops',
+    ),
+    lib.ts(
+      title='Listener Apply Contract Violations',
+      targets=[lib.rate(
+        'service_config_listener_updates_total',
+        '%s, phase="apply", event="panic"' % serviceFilter,
+        '{{service}} / {{instance}} / {{node_kind}} {{node}} / {{listener}}'
+      )],
+      w=12, h=8, unit='ops',
+    ),
+    // Generations are process-local: never aggregate them across instances.
+    lib.ts(
+      title='Listener Configuration Generations',
+      targets=[
+        lib.promQ(
+          'service_config_listener_observed_generation{%s}' % serviceFilter,
+          '{{service}} / {{instance}} / {{node_kind}} {{node}} / {{listener}} observed'
+        ),
+        lib.promQ(
+          'service_config_listener_applied_generation{%s}' % serviceFilter,
+          '{{service}} / {{instance}} / {{node_kind}} {{node}} / {{listener}} applied'
+        ),
+      ],
+      w=24, h=8, unit='short',
+    ),
   ]
 )

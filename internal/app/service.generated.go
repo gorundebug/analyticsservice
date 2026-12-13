@@ -33,7 +33,7 @@ func (s *Service) buildRuntime(ctx context.Context) error {
 	if err := s.makers.initMakers(ctx); err != nil {
 		return fmt.Errorf("init makers failed: %w", err)
 	}
-	if err := s.customMakersInit(ctx); err != nil {
+	if err := s.customMakersInit(ctx, s); err != nil {
 		return fmt.Errorf("custom init makers failed: %w", err)
 	}
 	if err := initConnectors(ctx, cfg, s, &s.makers); err != nil {
