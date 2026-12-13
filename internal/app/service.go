@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	sdkconfig "github.com/gorundebug/servicelib/runtime/config"
 	"net/http"
 	"reflect"
 
@@ -26,11 +27,11 @@ type serviceDependencies struct {
 // MetricsEngine creates the metrics engine used by the service.
 // local/debug: Prometheus (pull-based, exposes /metrics endpoint).
 // staging/production: OTLP metrics (push-based, no /metrics endpoint required).
-func (d *serviceDependencies) MetricsEngine(ctx context.Context, env environment.ServiceEnvironment) (metrics.MetricsEngine, error) {
+func (d *serviceDependencies) MetricsEngine(ctx context.Context, cfg *sdkconfig.ServiceConfig, env environment.ServiceEnvironment) (metrics.MetricsEngine, error) {
 	if environment.FlagEnabled("SERVICELIB_NOOP_METRICS") {
 		return metrics.NewNoopMetricsEngine(), nil
 	}
-	switch env.ServiceConfig().Environment {
+	switch cfg.Environment {
 	case api.EnvironmentStaging, api.EnvironmentProduction:
 		return telemetry.CreateOTLPMetricsEngine(ctx, env)
 	default: // local, debug, or unset
@@ -41,11 +42,11 @@ func (d *serviceDependencies) MetricsEngine(ctx context.Context, env environment
 // LogsEngine creates the logging engine used by the service.
 // local/debug: human-readable Logrus output.
 // staging/production: structured logs exported via OTLP.
-func (d *serviceDependencies) LogsEngine(ctx context.Context, env environment.ServiceEnvironment) (log.LogsEngine, error) {
+func (d *serviceDependencies) LogsEngine(ctx context.Context, cfg *sdkconfig.ServiceConfig, env environment.ServiceEnvironment) (log.LogsEngine, error) {
 	if environment.FlagEnabled("SERVICELIB_NOOP_LOGS") {
 		return log.NewNoopLogsEngine(), nil
 	}
-	switch env.ServiceConfig().Environment {
+	switch cfg.Environment {
 	case api.EnvironmentStaging, api.EnvironmentProduction:
 		return telemetry.CreateOTLPLogsEngine(ctx, env)
 	default: // local, debug, or unset
@@ -55,18 +56,18 @@ func (d *serviceDependencies) LogsEngine(ctx context.Context, env environment.Se
 
 // DelayPool returns a custom delay pool implementation, or nil to use the default
 // time.AfterFunc-based pool (sync.Once guarantees fn is called exactly once on either timer or ctx cancel).
-func (d *serviceDependencies) DelayPool(_ context.Context, _ environment.ServiceEnvironment) (environment.DelayPool, error) {
+func (d *serviceDependencies) DelayPool(_ context.Context, _ *sdkconfig.ServiceConfig, _ environment.ServiceEnvironment) (environment.DelayPool, error) {
 	return nil, nil
 }
 
 // TracingEngine creates the distributed tracing engine used by the service.
 // local/debug: pretty human-readable output with per-request opt-in via context.
 // staging/production: traces exported via OTLP.
-func (d *serviceDependencies) TracingEngine(ctx context.Context, env environment.ServiceEnvironment) (tracing.TracingEngine, error) {
+func (d *serviceDependencies) TracingEngine(ctx context.Context, cfg *sdkconfig.ServiceConfig, env environment.ServiceEnvironment) (tracing.TracingEngine, error) {
 	if environment.FlagEnabled("SERVICELIB_NOOP_TRACING") {
 		return tracing.NewNoopTracingEngine(), nil
 	}
-	switch env.ServiceConfig().Environment {
+	switch cfg.Environment {
 	case api.EnvironmentStaging, api.EnvironmentProduction:
 		return telemetry.CreateOTLPTracingEngine(ctx, env)
 	default: // local, debug, or unset
