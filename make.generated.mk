@@ -20,7 +20,7 @@ ACT_VERSION := v0.2.144
 ACT := $(TOOLS_DIR)/act
 OS := $(shell uname -s)
 ARCH := $(shell uname -m)
-GOSERVICELIB_SOURCE_CONTEXT ?= https://github.com/gorundebug/servicelib.git\#v0.2.199
+GOSERVICELIB_SOURCE_CONTEXT ?= https://github.com/gorundebug/servicelib.git\#v0.2.200
 RUNTIME_STRIP ?= ON
 # Keep SHELL relative: GNU Make parses an absolute shell path containing spaces as words.
 DEPENDENCY_DOWNLOAD_ENV := $(if $(wildcard dependency-download-env.generated.sh),./dependency-download-env.generated.sh,$(if $(wildcard ../dependency-download-env.generated.sh),../dependency-download-env.generated.sh,/bin/sh))
@@ -46,11 +46,11 @@ ifneq ($(strip $(DEPENDENCY_PROXY_DIR)),)
 # Keep an explicit environment/command-line source context for local framework
 # development. Only replace the generated release default with the proxy URL.
 ifeq ($(origin GOSERVICELIB_SOURCE_CONTEXT),file)
-GOSERVICELIB_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.199
+GOSERVICELIB_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.200
 endif
 export GOSERVICELIB_SOURCE_CONTEXT
 ifneq ($(strip $(USE_LOCAL_MODULES)),1)
-export MODEL_GO_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/model_go.git\#v0.2.199
+export MODEL_GO_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/model_go.git\#v0.2.200
 endif
 endif
 
@@ -65,12 +65,12 @@ build: gen-proto service_build ## [host] Generate owned bindings and build the s
 service_build:
 	@echo "Building $(SERVICE_NAME)..."
 	mkdir -p "$(BIN_DIR)"
-	go build -o "$(BIN_DIR)/$(SERVICE_NAME)" "./cmd/service/main.go"
+	go build -o "$(BIN_DIR)/$(SERVICE_NAME)" "./cmd/service"
 
 service_build_linux:
 	@echo "Building $(SERVICE_NAME) for linux/$(shell go env GOARCH)..."
 	mkdir -p "$(BIN_DIR)"
-	CGO_ENABLED=0 GOOS=linux go build -o "$(BIN_DIR)/$(SERVICE_NAME)" "./cmd/service/main.go"
+	CGO_ENABLED=0 GOOS=linux go build -o "$(BIN_DIR)/$(SERVICE_NAME)" "./cmd/service"
 
 clean: ## [host] Remove Go build artifacts
 	@echo "Cleaning $(SERVICE_NAME)..."
@@ -154,7 +154,7 @@ act: $(call make_escape_path,$(ACT)) ## Run GitHub Actions locally via act (requ
 	"$(ACT)" push
 
 run: ## [host] Run with generated configuration files
-	go run "./cmd/service/main.go" -config "./config/config.yaml" -values "./config/overrides.yaml"
+	go run "./cmd/service" -config "./config/config.yaml" -values "./config/overrides.yaml"
 
 hooks: ## Install git hooks (pre-commit: lint, pre-push: test)
 	@cp scripts/pre-commit.generated.sh .git/hooks/pre-commit
