@@ -28,8 +28,16 @@ type AnalyticsShipmentsSource struct {
 }
 
 func (ep *AnalyticsShipmentsSource) Start(ctx context.Context, consumer runtime.Consumer[*types.AnalyticsEvent]) error {
-	consumer.Consume(ctx, &types.AnalyticsEvent{Key: "high-value", Value: 30, Kind: "shipment"})
-	consumer.Consume(ctx, &types.AnalyticsEvent{Key: "standard", Value: 3, Kind: "shipment"})
+	consumer.Consume(ctx, &types.AnalyticsEvent{
+		Key:   "high-value",
+		Value: 30,
+		Kind:  "shipment",
+	})
+	consumer.Consume(ctx, &types.AnalyticsEvent{
+		Key:   "standard",
+		Value: 3,
+		Kind:  "shipment",
+	})
 	return nil
 }
 

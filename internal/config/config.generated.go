@@ -902,7 +902,7 @@ func MakeConfig() *Config {
 			AnalyticsSchedule: cfg.InputStreamConfig{
 				ID:         analyticsScheduleStreamID,
 				Name:       "Analytics Schedule",
-				Pipeline:   "analytics",
+				Pipeline:   "analyticsSchedule",
 				IdService:  analyticsServiceServiceID,
 				XPos:       -1905,
 				YPos:       -497,
@@ -1032,7 +1032,7 @@ func MakeConfig() *Config {
 			InvokeAnalyticsSubstream: cfg.MapStreamConfig{
 				ID:                  invokeAnalyticsSubstreamStreamID,
 				Name:                "Invoke Analytics Substream",
-				Pipeline:            "substreamAnalytics",
+				Pipeline:            "invokeSubstreamAnalytics",
 				IdService:           analyticsServiceServiceID,
 				IdSource:            substreamAnalyticsInputStreamID,
 				XPos:                -1740,
@@ -1222,7 +1222,7 @@ func MakeConfig() *Config {
 			SubstreamAnalyticsInput: cfg.InputStreamConfig{
 				ID:         substreamAnalyticsInputStreamID,
 				Name:       "Substream Analytics Input",
-				Pipeline:   "substreamAnalytics",
+				Pipeline:   "invokeSubstreamAnalytics",
 				IdService:  analyticsServiceServiceID,
 				XPos:       -2362,
 				YPos:       -2530,
@@ -1281,7 +1281,7 @@ func MakeConfig() *Config {
 			WriteSubstreamAnalytics: cfg.SinkStreamConfig{
 				ID:         writeSubstreamAnalyticsStreamID,
 				Name:       "Write Substream Analytics",
-				Pipeline:   "substreamAnalytics",
+				Pipeline:   "invokeSubstreamAnalytics",
 				IdService:  analyticsServiceServiceID,
 				IdSource:   invokeAnalyticsSubstreamStreamID,
 				XPos:       -1110,
@@ -1403,7 +1403,7 @@ func MakeConfig() *Config {
 				IdDataConnector:     analyticsFunctionsConnectorID,
 				FunctionName:        "HighValueAnalytics",
 				FunctionPackage:     "endpoint",
-				FunctionDescription: "Validate and record analytics results routed to the high-value Case branch.",
+				FunctionDescription: "Validate analytics results routed to the high-value Case branch.",
 			},
 
 			JoinedAnalytics: cfg.CustomEndpointConfig{
@@ -1413,7 +1413,7 @@ func MakeConfig() *Config {
 				IdDataConnector:     analyticsFunctionsConnectorID,
 				FunctionName:        "JoinedAnalytics",
 				FunctionPackage:     "endpoint",
-				FunctionDescription: "Validate and record the result of the two-way analytics join.",
+				FunctionDescription: "Validate the result of the two-way analytics join.",
 			},
 
 			OrderProcessed: cfg.KafkaEndpointConfig{
@@ -1438,7 +1438,7 @@ func MakeConfig() *Config {
 				IdDataConnector:     analyticsFunctionsConnectorID,
 				FunctionName:        "StandardAnalytics",
 				FunctionPackage:     "endpoint",
-				FunctionDescription: "Validate and record analytics results routed to the standard Case branch.",
+				FunctionDescription: "Validate analytics results routed to the standard Case branch.",
 			},
 
 			SubstreamAnalyticsInput: cfg.CustomEndpointConfig{
@@ -1458,7 +1458,7 @@ func MakeConfig() *Config {
 				IdDataConnector:     analyticsFunctionsConnectorID,
 				FunctionName:        "SubstreamAnalyticsResult",
 				FunctionPackage:     "endpoint",
-				FunctionDescription: "Validate and record the result returned by the service-local SubStream example.",
+				FunctionDescription: "Validate the result returned by the service-local SubStream example.",
 			},
 		},
 		Pools: struct {

@@ -20,7 +20,11 @@ func (f *JoinOrderPaymentAnalytics) Join(ctx context.Context, _ runtime.Stream, 
 	if len(leftValue) == 0 || len(rightValue) == 0 {
 		return false
 	}
-	out.Out(ctx, &types.AnalyticsResult{Key: key, Total: leftValue[0].Value + rightValue[0].Value, Kind: "join"})
+	out.Out(ctx, &types.AnalyticsResult{
+		Key:   key,
+		Total: leftValue[0].Value + rightValue[0].Value,
+		Kind:  "join",
+	})
 	return true
 }
 

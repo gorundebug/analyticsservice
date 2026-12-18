@@ -128,11 +128,13 @@ func (s *Service) customMakersInit(ctx context.Context, _ environment.ServiceEnv
 		return err
 	}
 	s.makers.invokeAnalyticsSubstreamMaker = func(
-		_ context.Context,
-		_ *runtimecfg.MapStreamConfig,
-		_ environment.ServiceEnvironment,
+		ctx context.Context,
+		cfg *runtimecfg.MapStreamConfig,
+		env environment.ServiceEnvironment,
 	) (*substreamanalytics.InvokeAnalyticsSubstream, error) {
-		return substreamanalytics.NewInvokeAnalyticsSubstream(s.AnalyzeAnalyticsSubstream()), nil
+		return substreamanalytics.MakeInvokeAnalyticsSubstream(ctx, cfg, env, &substreamanalytics.InvokeAnalyticsSubstreamDependencies{
+			AnalyzeAnalyticsSubstream: s.AnalyzeAnalyticsSubstream(),
+		})
 	}
 	return nil
 }

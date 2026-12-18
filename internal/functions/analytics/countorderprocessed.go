@@ -40,5 +40,7 @@ func MakeCountOrderProcessed(ctx context.Context, cfg *runtimecfg.ProcessStreamC
 	if err != nil {
 		return nil, err
 	}
-	return &CountOrderProcessed{ordersTotal: counter}, nil
+	return &CountOrderProcessed{
+		ordersTotal: counter,
+	}, nil
 }

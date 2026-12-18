@@ -18,7 +18,10 @@ var _ transformation.KeyByFunction[*types.AnalyticsEvent, string, *types.Analyti
 type KeyOrdersForJoin struct{}
 
 func (f *KeyOrdersForJoin) KeyBy(ctx context.Context, _ runtime.Stream, value *types.AnalyticsEvent, out runtime.Collect[datastruct.KeyValue[string, *types.AnalyticsEvent]]) {
-	out.Out(ctx, datastruct.KeyValue[string, *types.AnalyticsEvent]{Key: value.Key, Value: value})
+	out.Out(ctx, datastruct.KeyValue[string, *types.AnalyticsEvent]{
+		Key:   value.Key,
+		Value: value,
+	})
 }
 
 // MakeKeyOrdersForJoin is instantiated once at application startup via its maker function.

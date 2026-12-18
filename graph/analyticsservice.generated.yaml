@@ -43,7 +43,7 @@ dataConnectors:
                 publicFunction: false
             highValueAnalytics:
                 enabled: true
-                functionDescription: Validate and record analytics results routed to the high-value Case branch.
+                functionDescription: Validate analytics results routed to the high-value Case branch.
                 functionInitializerGroup: ""
                 functionName: HighValueAnalytics
                 functionPackage: endpoint
@@ -51,7 +51,7 @@ dataConnectors:
                 publicFunction: false
             joinedAnalytics:
                 enabled: true
-                functionDescription: Validate and record the result of the two-way analytics join.
+                functionDescription: Validate the result of the two-way analytics join.
                 functionInitializerGroup: ""
                 functionName: JoinedAnalytics
                 functionPackage: endpoint
@@ -59,7 +59,7 @@ dataConnectors:
                 publicFunction: false
             standardAnalytics:
                 enabled: true
-                functionDescription: Validate and record analytics results routed to the standard Case branch.
+                functionDescription: Validate analytics results routed to the standard Case branch.
                 functionInitializerGroup: ""
                 functionName: StandardAnalytics
                 functionPackage: endpoint
@@ -75,7 +75,7 @@ dataConnectors:
                 publicFunction: false
             substreamAnalyticsResult:
                 enabled: true
-                functionDescription: Validate and record the result returned by the service-local SubStream example.
+                functionDescription: Validate the result returned by the service-local SubStream example.
                 functionInitializerGroup: ""
                 functionName: SubstreamAnalyticsResult
                 functionPackage: endpoint
@@ -149,15 +149,16 @@ services:
             color: '#05ABF7'
             pipelines:
                 analytics:
-                    analyticsSchedule:
-                        x: -1905
-                        "y": -497
                     consumeOrderProcessed:
                         x: -1453
                         "y": -510
                     countOrderProcessed:
                         x: -1695
                         "y": -518
+                analyticsSchedule:
+                    analyticsSchedule:
+                        x: -1905
+                        "y": -497
                 analyticsSources:
                     analyticsOrders:
                         x: -1739
@@ -199,6 +200,16 @@ services:
                     writeCycleAnalytics:
                         x: -545
                         "y": -2204
+                invokeSubstreamAnalytics:
+                    invokeAnalyticsSubstream:
+                        x: -1740
+                        "y": -2530
+                    substreamAnalyticsInput:
+                        x: -2362
+                        "y": -2530
+                    writeSubstreamAnalytics:
+                        x: -1110
+                        "y": -2530
                 joinAnalytics:
                     joinOrderPaymentAnalytics:
                         x: -637
@@ -247,15 +258,6 @@ services:
                     buildSubstreamAnalyticsResult:
                         x: -1110
                         "y": -2860
-                    invokeAnalyticsSubstream:
-                        x: -1740
-                        "y": -2530
-                    substreamAnalyticsInput:
-                        x: -2362
-                        "y": -2530
-                    writeSubstreamAnalytics:
-                        x: -1110
-                        "y": -2530
         defaultCallSemantics: FunctionCall
         environment: ""
         golangVersion: 1.26.4
@@ -270,11 +272,6 @@ services:
         name: Analytics Service
         pipelines:
             analytics:
-                analyticsSchedule:
-                    endpoint: analyticsSchedule
-                    name: Analytics Schedule
-                    type: Input
-                    valueType: automationJob
                 consumeOrderProcessed:
                     endpoint: orderProcessed
                     name: Consume Order Processed
@@ -292,6 +289,12 @@ services:
                     source: consumeOrderProcessed
                     type: Process
                     valueType: orderProcessed
+            analyticsSchedule:
+                analyticsSchedule:
+                    endpoint: analyticsSchedule
+                    name: Analytics Schedule
+                    type: Input
+                    valueType: automationJob
             analyticsSources:
                 analyticsOrders:
                     endpoint: analyticsOrders
@@ -370,6 +373,28 @@ services:
                     source: completeCycleAnalytics
                     type: Sink
                     valueType: analyticsEvent
+            invokeSubstreamAnalytics:
+                invokeAnalyticsSubstream:
+                    functionDescription: Invoke the service-local analytics SubStream and emit its returned result.
+                    functionInitializerGroup: ""
+                    functionModule: ""
+                    functionName: InvokeAnalyticsSubstream
+                    functionPackage: substreamanalytics
+                    name: Invoke Analytics Substream
+                    source: substreamAnalyticsInput
+                    type: Map
+                    valueType: analyticsResult
+                substreamAnalyticsInput:
+                    endpoint: substreamAnalyticsInput
+                    name: Substream Analytics Input
+                    type: Input
+                    valueType: analyticsEvent
+                writeSubstreamAnalytics:
+                    endpoint: substreamAnalyticsResult
+                    name: Write Substream Analytics
+                    source: invokeAnalyticsSubstream
+                    type: Sink
+                    valueType: analyticsResult
             joinAnalytics:
                 joinOrderPaymentAnalytics:
                     functionDescription: Join matching order and payment analytics events and emit their combined total.
@@ -512,34 +537,13 @@ services:
                     source: analyzeAnalyticsSubstream
                     type: Map
                     valueType: analyticsResult
-                invokeAnalyticsSubstream:
-                    functionDescription: Invoke the service-local analytics SubStream and emit its returned result.
-                    functionInitializerGroup: ""
-                    functionModule: ""
-                    functionName: InvokeAnalyticsSubstream
-                    functionPackage: substreamanalytics
-                    name: Invoke Analytics Substream
-                    source: substreamAnalyticsInput
-                    type: Map
-                    valueType: analyticsResult
-                substreamAnalyticsInput:
-                    endpoint: substreamAnalyticsInput
-                    name: Substream Analytics Input
-                    type: Input
-                    valueType: analyticsEvent
-                writeSubstreamAnalytics:
-                    endpoint: substreamAnalyticsResult
-                    name: Write Substream Analytics
-                    source: invokeAnalyticsSubstream
-                    type: Sink
-                    valueType: analyticsResult
         programmingLanguage: GoLang
         readinessHandler: health/ready
         shutdownTimeout: 30000
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.200
+    moduleVersion: v0.2.201
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:

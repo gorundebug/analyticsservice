@@ -21,8 +21,8 @@ type serviceTemporalSubmissionOptions struct {
 type serviceEndpoints struct {
 	handlers serviceHandlers
 
-	analyticsSchedule       runtime.Consumer[string]
 	orderProcessed          runtime.Consumer[*types2.OrderProcessed]
+	analyticsSchedule       runtime.Consumer[string]
 	analyticsOrders         runtime.Consumer[*types.AnalyticsEvent]
 	analyticsPayments       runtime.Consumer[*types.AnalyticsEvent]
 	analyticsShipments      runtime.Consumer[*types.AnalyticsEvent]
@@ -30,19 +30,19 @@ type serviceEndpoints struct {
 	substreamAnalyticsInput runtime.Consumer[*types.AnalyticsEvent]
 
 	writeCycleAnalyticsCycleAnalyticsResult         runtime.Consumer[*types.AnalyticsEvent]
+	writeSubstreamAnalyticsSubstreamAnalyticsResult runtime.Consumer[*types.AnalyticsResult]
 	writeJoinedAnalyticsJoinedAnalytics             runtime.Consumer[*types.AnalyticsResult]
 	writeHighValueAnalyticsHighValueAnalytics       runtime.Consumer[*types.AnalyticsResult]
 	writeStandardAnalyticsStandardAnalytics         runtime.Consumer[*types.AnalyticsResult]
-	writeSubstreamAnalyticsSubstreamAnalyticsResult runtime.Consumer[*types.AnalyticsResult]
 }
 
 func (endpoints *serviceEndpoints) initEndpoints(s *Service) error {
 	var err error
 
-	if endpoints.analyticsSchedule, err = cron.MakeEndpointConsumerAnalyticsScheduleSource(s.streams.analyticsSchedule, s.functions.analyticsSchedule); err != nil {
+	if endpoints.orderProcessed, err = endpoint.MakeEndpointConsumerOrderProcessedEndpointSource(s.streams.consumeOrderProcessed, s.functions.consumeOrderProcessed); err != nil {
 		return err
 	}
-	if endpoints.orderProcessed, err = endpoint.MakeEndpointConsumerOrderProcessedEndpointSource(s.streams.consumeOrderProcessed, s.functions.consumeOrderProcessed); err != nil {
+	if endpoints.analyticsSchedule, err = cron.MakeEndpointConsumerAnalyticsScheduleSource(s.streams.analyticsSchedule, s.functions.analyticsSchedule); err != nil {
 		return err
 	}
 	if endpoints.analyticsOrders, err = endpoint.MakeEndpointConsumerAnalyticsOrdersSource(s.streams.analyticsOrders, s.functions.analyticsOrders); err != nil {
@@ -64,6 +64,9 @@ func (endpoints *serviceEndpoints) initEndpoints(s *Service) error {
 	if endpoints.writeCycleAnalyticsCycleAnalyticsResult, err = endpoint.MakeEndpointConsumerCycleAnalyticsResultSink(s.streams.writeCycleAnalytics, s.functions.writeCycleAnalytics); err != nil {
 		return err
 	}
+	if endpoints.writeSubstreamAnalyticsSubstreamAnalyticsResult, err = endpoint.MakeEndpointConsumerSubstreamAnalyticsResultSink(s.streams.writeSubstreamAnalytics, s.functions.writeSubstreamAnalytics); err != nil {
+		return err
+	}
 	if endpoints.writeJoinedAnalyticsJoinedAnalytics, err = endpoint.MakeEndpointConsumerJoinedAnalyticsSink(s.streams.writeJoinedAnalytics, s.functions.writeJoinedAnalytics); err != nil {
 		return err
 	}
@@ -71,9 +74,6 @@ func (endpoints *serviceEndpoints) initEndpoints(s *Service) error {
 		return err
 	}
 	if endpoints.writeStandardAnalyticsStandardAnalytics, err = endpoint.MakeEndpointConsumerStandardAnalyticsSink(s.streams.writeStandardAnalytics, s.functions.writeStandardAnalytics); err != nil {
-		return err
-	}
-	if endpoints.writeSubstreamAnalyticsSubstreamAnalyticsResult, err = endpoint.MakeEndpointConsumerSubstreamAnalyticsResultSink(s.streams.writeSubstreamAnalytics, s.functions.writeSubstreamAnalytics); err != nil {
 		return err
 	}
 

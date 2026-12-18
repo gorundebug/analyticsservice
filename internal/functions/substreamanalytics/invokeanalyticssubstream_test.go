@@ -2,26 +2,41 @@ package substreamanalytics
 
 import (
 	"context"
-	"testing"
-
-	"github.com/stretchr/testify/assert"
-
-	"github.com/gorundebug/servicelib/runtime"
-
 	"github.com/gorundebug/analyticsservice/internal/types"
+	"github.com/gorundebug/servicelib/runtime"
+	"github.com/stretchr/testify/require"
+	"testing"
 )
 
-// Invoke the service-local analytics SubStream and emit its returned result.
+type analyticsSubstreamFunc func(context.Context, *types.AnalyticsEvent, runtime.SubStreamCollector[*types.AnalyticsResult]) error
+
+func (f analyticsSubstreamFunc) Consume(ctx context.Context, value *types.AnalyticsEvent, out runtime.SubStreamCollector[*types.AnalyticsResult]) error {
+	return f(ctx, value, out)
+}
 
 func TestInvokeAnalyticsSubstream_Map(t *testing.T) {
-	t.Skip("not yet implemented") // TODO: remove when implementation is ready
-	f := &InvokeAnalyticsSubstream{}
-	var collected []*types.AnalyticsResult
-	out := runtime.CollectFunc[*types.AnalyticsResult](func(_ context.Context, v *types.AnalyticsResult) {
-		collected = append(collected, v)
+	ctx := context.Background()
+	value := &types.AnalyticsEvent{Key: "substream", Value: 7, Kind: "input"}
+	result := &types.AnalyticsResult{Key: "substream", Total: 14, Kind: "substream"}
+	calls := 0
+	substream := analyticsSubstreamFunc(func(actualCtx context.Context, actual *types.AnalyticsEvent, out runtime.SubStreamCollector[*types.AnalyticsResult]) error {
+		require.Equal(t, ctx, actualCtx)
+		require.Same(t, value, actual)
+		require.True(t, out.Out(actualCtx, result))
+		return nil
 	})
-	var value *types.AnalyticsEvent
-	// TODO: populate value with meaningful test data
-	f.Map(context.Background(), nil, value, out)
-	assert.NotEmpty(t, collected)
+	_, err := MakeInvokeAnalyticsSubstream(ctx, nil, nil, nil)
+	require.Error(t, err)
+	_, err = MakeInvokeAnalyticsSubstream(ctx, nil, nil, &InvokeAnalyticsSubstreamDependencies{})
+	require.Error(t, err)
+	f, err := MakeInvokeAnalyticsSubstream(ctx, nil, nil, &InvokeAnalyticsSubstreamDependencies{
+		AnalyzeAnalyticsSubstream: substream,
+	})
+	require.NoError(t, err)
+	f.Map(ctx, nil, value, runtime.CollectFunc[*types.AnalyticsResult](func(actualCtx context.Context, actual *types.AnalyticsResult) {
+		calls++
+		require.Equal(t, ctx, actualCtx)
+		require.Same(t, result, actual)
+	}))
+	require.Equal(t, 1, calls)
 }

@@ -145,6 +145,10 @@ func Start(ctx context.Context,
 	}
 
 	if err = service.StartService(ctx); err != nil {
+		// MakeService succeeded, so the logger and partially initialized
+		// runtime are owned here. Report before teardown shuts exporters down.
+		service.Log().Error(ctx, "service startup failed", log.Str("service", service.ServiceConfig().Name), log.Err(err))
+		service.StopService(ctx)
 		return fmt.Errorf("start service failed: %w", err)
 	}
 	service.Log().Info(ctx, "service started", log.Str("service", service.ServiceConfig().Name))

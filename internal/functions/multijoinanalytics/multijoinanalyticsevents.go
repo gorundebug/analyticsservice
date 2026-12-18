@@ -26,7 +26,11 @@ func (f *MultiJoinAnalyticsEvents) MultiJoin(ctx context.Context, _ runtime.Stre
 	if !orderOK || !paymentOK || !shipmentOK {
 		return false
 	}
-	out.Out(ctx, &types.AnalyticsResult{Key: key, Total: order.Value + payment.Value + shipment.Value, Kind: "multi"})
+	out.Out(ctx, &types.AnalyticsResult{
+		Key:   key,
+		Total: order.Value + payment.Value + shipment.Value,
+		Kind:  "multi",
+	})
 	return true
 }
 

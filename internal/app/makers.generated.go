@@ -36,11 +36,11 @@ type serviceMakers struct {
 	advanceCycleAnalyticsMaker         func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*cycleanalytics.AdvanceCycleAnalytics, error)
 	completeCycleAnalyticsMaker        func(ctx context.Context, cfg *runtimecfg.FilterStreamConfig, env environment.ServiceEnvironment) (*cycleanalytics.CompleteCycleAnalytics, error)
 	continueCycleAnalyticsMaker        func(ctx context.Context, cfg *runtimecfg.FilterStreamConfig, env environment.ServiceEnvironment) (*cycleanalytics.ContinueCycleAnalytics, error)
-	buildSubstreamAnalyticsResultMaker func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*substreamanalytics.BuildSubstreamAnalyticsResult, error)
 	invokeAnalyticsSubstreamMaker      func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*substreamanalytics.InvokeAnalyticsSubstream, error)
+	buildSubstreamAnalyticsResultMaker func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*substreamanalytics.BuildSubstreamAnalyticsResult, error)
 
-	analyticsScheduleMaker       func(ctx context.Context, cfg *runtimecfg.CronEndpointConfig, env environment.ServiceEnvironment) (*cron.AnalyticsScheduleSource, error)
 	consumeOrderProcessedMaker   func(ctx context.Context, cfg *runtimecfg.KafkaEndpointConfig, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSource, error)
+	analyticsScheduleMaker       func(ctx context.Context, cfg *runtimecfg.CronEndpointConfig, env environment.ServiceEnvironment) (*cron.AnalyticsScheduleSource, error)
 	analyticsOrdersMaker         func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.AnalyticsOrdersSource, error)
 	analyticsPaymentsMaker       func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.AnalyticsPaymentsSource, error)
 	analyticsShipmentsMaker      func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.AnalyticsShipmentsSource, error)
@@ -48,10 +48,10 @@ type serviceMakers struct {
 	substreamAnalyticsInputMaker func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsInputSource, error)
 
 	writeCycleAnalyticsMaker     func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.CycleAnalyticsResultSink, error)
+	writeSubstreamAnalyticsMaker func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsResultSink, error)
 	writeJoinedAnalyticsMaker    func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.JoinedAnalyticsSink, error)
 	writeHighValueAnalyticsMaker func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.HighValueAnalyticsSink, error)
 	writeStandardAnalyticsMaker  func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.StandardAnalyticsSink, error)
-	writeSubstreamAnalyticsMaker func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsResultSink, error)
 }
 
 // A generated default injects no dependencies. When a maker declares any, only
@@ -162,14 +162,6 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 			return cycleanalytics.MakeContinueCycleAnalytics(ctx, cfg, env, nil)
 		}
 	}
-	if makers.buildSubstreamAnalyticsResultMaker == nil {
-		makers.buildSubstreamAnalyticsResultMaker = func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*substreamanalytics.BuildSubstreamAnalyticsResult, error) {
-			if err := requireNoDeclaredDependencies[substreamanalytics.BuildSubstreamAnalyticsResultDependencies]("buildSubstreamAnalyticsResultMaker uses the generated default, but BuildSubstreamAnalyticsResultDependencies declares fields that only application wiring can supply: install s.makers.buildSubstreamAnalyticsResultMaker, or remove the declared fields"); err != nil {
-				return nil, err
-			}
-			return substreamanalytics.MakeBuildSubstreamAnalyticsResult(ctx, cfg, env, nil)
-		}
-	}
 	if makers.invokeAnalyticsSubstreamMaker == nil {
 		makers.invokeAnalyticsSubstreamMaker = func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*substreamanalytics.InvokeAnalyticsSubstream, error) {
 			if err := requireNoDeclaredDependencies[substreamanalytics.InvokeAnalyticsSubstreamDependencies]("invokeAnalyticsSubstreamMaker uses the generated default, but InvokeAnalyticsSubstreamDependencies declares fields that only application wiring can supply: install s.makers.invokeAnalyticsSubstreamMaker, or remove the declared fields"); err != nil {
@@ -178,21 +170,29 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 			return substreamanalytics.MakeInvokeAnalyticsSubstream(ctx, cfg, env, nil)
 		}
 	}
-
-	if makers.analyticsScheduleMaker == nil {
-		makers.analyticsScheduleMaker = func(ctx context.Context, cfg *runtimecfg.CronEndpointConfig, env environment.ServiceEnvironment) (*cron.AnalyticsScheduleSource, error) {
-			if err := requireNoDeclaredDependencies[cron.AnalyticsScheduleSourceDependencies]("analyticsScheduleMaker uses the generated default, but AnalyticsScheduleSourceDependencies declares fields that only application wiring can supply: install s.makers.analyticsScheduleMaker, or remove the declared fields"); err != nil {
+	if makers.buildSubstreamAnalyticsResultMaker == nil {
+		makers.buildSubstreamAnalyticsResultMaker = func(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment) (*substreamanalytics.BuildSubstreamAnalyticsResult, error) {
+			if err := requireNoDeclaredDependencies[substreamanalytics.BuildSubstreamAnalyticsResultDependencies]("buildSubstreamAnalyticsResultMaker uses the generated default, but BuildSubstreamAnalyticsResultDependencies declares fields that only application wiring can supply: install s.makers.buildSubstreamAnalyticsResultMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
-			return cron.MakeAnalyticsScheduleSource(ctx, cfg, env, nil)
+			return substreamanalytics.MakeBuildSubstreamAnalyticsResult(ctx, cfg, env, nil)
 		}
 	}
+
 	if makers.consumeOrderProcessedMaker == nil {
 		makers.consumeOrderProcessedMaker = func(ctx context.Context, cfg *runtimecfg.KafkaEndpointConfig, env environment.ServiceEnvironment) (*endpoint.OrderProcessedEndpointSource, error) {
 			if err := requireNoDeclaredDependencies[endpoint.OrderProcessedEndpointSourceDependencies]("consumeOrderProcessedMaker uses the generated default, but OrderProcessedEndpointSourceDependencies declares fields that only application wiring can supply: install s.makers.consumeOrderProcessedMaker, or remove the declared fields"); err != nil {
 				return nil, err
 			}
 			return endpoint.MakeOrderProcessedEndpointSource(ctx, cfg, env, nil)
+		}
+	}
+	if makers.analyticsScheduleMaker == nil {
+		makers.analyticsScheduleMaker = func(ctx context.Context, cfg *runtimecfg.CronEndpointConfig, env environment.ServiceEnvironment) (*cron.AnalyticsScheduleSource, error) {
+			if err := requireNoDeclaredDependencies[cron.AnalyticsScheduleSourceDependencies]("analyticsScheduleMaker uses the generated default, but AnalyticsScheduleSourceDependencies declares fields that only application wiring can supply: install s.makers.analyticsScheduleMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
+			return cron.MakeAnalyticsScheduleSource(ctx, cfg, env, nil)
 		}
 	}
 	if makers.analyticsOrdersMaker == nil {
@@ -244,6 +244,14 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 			return endpoint.MakeCycleAnalyticsResultSink(ctx, cfg, env, nil)
 		}
 	}
+	if makers.writeSubstreamAnalyticsMaker == nil {
+		makers.writeSubstreamAnalyticsMaker = func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsResultSink, error) {
+			if err := requireNoDeclaredDependencies[endpoint.SubstreamAnalyticsResultSinkDependencies]("writeSubstreamAnalyticsMaker uses the generated default, but SubstreamAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install s.makers.writeSubstreamAnalyticsMaker, or remove the declared fields"); err != nil {
+				return nil, err
+			}
+			return endpoint.MakeSubstreamAnalyticsResultSink(ctx, cfg, env, nil)
+		}
+	}
 	if makers.writeJoinedAnalyticsMaker == nil {
 		makers.writeJoinedAnalyticsMaker = func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.JoinedAnalyticsSink, error) {
 			if err := requireNoDeclaredDependencies[endpoint.JoinedAnalyticsSinkDependencies]("writeJoinedAnalyticsMaker uses the generated default, but JoinedAnalyticsSinkDependencies declares fields that only application wiring can supply: install s.makers.writeJoinedAnalyticsMaker, or remove the declared fields"); err != nil {
@@ -266,14 +274,6 @@ func (makers *serviceMakers) initMakers(ctx context.Context) error {
 				return nil, err
 			}
 			return endpoint.MakeStandardAnalyticsSink(ctx, cfg, env, nil)
-		}
-	}
-	if makers.writeSubstreamAnalyticsMaker == nil {
-		makers.writeSubstreamAnalyticsMaker = func(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment) (*endpoint.SubstreamAnalyticsResultSink, error) {
-			if err := requireNoDeclaredDependencies[endpoint.SubstreamAnalyticsResultSinkDependencies]("writeSubstreamAnalyticsMaker uses the generated default, but SubstreamAnalyticsResultSinkDependencies declares fields that only application wiring can supply: install s.makers.writeSubstreamAnalyticsMaker, or remove the declared fields"); err != nil {
-				return nil, err
-			}
-			return endpoint.MakeSubstreamAnalyticsResultSink(ctx, cfg, env, nil)
 		}
 	}
 

@@ -31,7 +31,11 @@ type CycleAnalyticsInputSource struct {
 // or the producer has no more values. The framework owns the lifecycle and calls
 // Stop during service shutdown.
 func (ep *CycleAnalyticsInputSource) Start(ctx context.Context, consumer runtime.Consumer[*types.AnalyticsEvent]) error {
-	consumer.Consume(ctx, &types.AnalyticsEvent{Key: "cycle", Value: 0, Kind: "cycle"})
+	consumer.Consume(ctx, &types.AnalyticsEvent{
+		Key:   "cycle",
+		Value: 0,
+		Kind:  "cycle",
+	})
 	return nil
 }
 

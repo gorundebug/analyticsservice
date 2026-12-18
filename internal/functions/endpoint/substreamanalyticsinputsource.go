@@ -31,7 +31,11 @@ type SubstreamAnalyticsInputSource struct {
 // or the producer has no more values. The framework owns the lifecycle and calls
 // Stop during service shutdown.
 func (ep *SubstreamAnalyticsInputSource) Start(ctx context.Context, consumer runtime.Consumer[*types.AnalyticsEvent]) error {
-	consumer.Consume(ctx, &types.AnalyticsEvent{Key: "substream", Value: 7, Kind: "input"})
+	consumer.Consume(ctx, &types.AnalyticsEvent{
+		Key:   "substream",
+		Value: 7,
+		Kind:  "input",
+	})
 	return nil
 }
 

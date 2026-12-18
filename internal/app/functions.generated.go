@@ -31,11 +31,11 @@ type serviceFunctions struct {
 	advanceCycleAnalytics         *cycleanalytics.AdvanceCycleAnalytics
 	completeCycleAnalytics        *cycleanalytics.CompleteCycleAnalytics
 	continueCycleAnalytics        *cycleanalytics.ContinueCycleAnalytics
-	buildSubstreamAnalyticsResult *substreamanalytics.BuildSubstreamAnalyticsResult
 	invokeAnalyticsSubstream      *substreamanalytics.InvokeAnalyticsSubstream
+	buildSubstreamAnalyticsResult *substreamanalytics.BuildSubstreamAnalyticsResult
 
-	analyticsSchedule       *cron.AnalyticsScheduleSource
 	consumeOrderProcessed   *endpoint.OrderProcessedEndpointSource
+	analyticsSchedule       *cron.AnalyticsScheduleSource
 	analyticsOrders         *endpoint.AnalyticsOrdersSource
 	analyticsPayments       *endpoint.AnalyticsPaymentsSource
 	analyticsShipments      *endpoint.AnalyticsShipmentsSource
@@ -43,10 +43,10 @@ type serviceFunctions struct {
 	substreamAnalyticsInput *endpoint.SubstreamAnalyticsInputSource
 
 	writeCycleAnalytics     *endpoint.CycleAnalyticsResultSink
+	writeSubstreamAnalytics *endpoint.SubstreamAnalyticsResultSink
 	writeJoinedAnalytics    *endpoint.JoinedAnalyticsSink
 	writeHighValueAnalytics *endpoint.HighValueAnalyticsSink
 	writeStandardAnalytics  *endpoint.StandardAnalyticsSink
-	writeSubstreamAnalytics *endpoint.SubstreamAnalyticsResultSink
 }
 
 type makerTaskGroup interface{ Go(func() error) }
@@ -175,13 +175,6 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 			return err
 		})
 	}
-	if makers.buildSubstreamAnalyticsResultMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.buildSubstreamAnalyticsResult, err = makers.buildSubstreamAnalyticsResultMaker(egCtx, &cfg.Streams.BuildSubstreamAnalyticsResult, runtime.StreamMakerEnvironment(env, &cfg.Streams.BuildSubstreamAnalyticsResult))
-			return err
-		})
-	}
 	if makers.invokeAnalyticsSubstreamMaker != nil {
 		eg.Go(func() error {
 			var err error
@@ -189,18 +182,25 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 			return err
 		})
 	}
-
-	if makers.analyticsScheduleMaker != nil {
+	if makers.buildSubstreamAnalyticsResultMaker != nil {
 		eg.Go(func() error {
 			var err error
-			functions.analyticsSchedule, err = makers.analyticsScheduleMaker(egCtx, &cfg.Endpoints.AnalyticsSchedule, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.AnalyticsSchedule))
+			functions.buildSubstreamAnalyticsResult, err = makers.buildSubstreamAnalyticsResultMaker(egCtx, &cfg.Streams.BuildSubstreamAnalyticsResult, runtime.StreamMakerEnvironment(env, &cfg.Streams.BuildSubstreamAnalyticsResult))
 			return err
 		})
 	}
+
 	if makers.consumeOrderProcessedMaker != nil {
 		eg.Go(func() error {
 			var err error
 			functions.consumeOrderProcessed, err = makers.consumeOrderProcessedMaker(egCtx, &cfg.Endpoints.OrderProcessed, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.OrderProcessed))
+			return err
+		})
+	}
+	if makers.analyticsScheduleMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.analyticsSchedule, err = makers.analyticsScheduleMaker(egCtx, &cfg.Endpoints.AnalyticsSchedule, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.AnalyticsSchedule))
 			return err
 		})
 	}
@@ -247,6 +247,13 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 			return err
 		})
 	}
+	if makers.writeSubstreamAnalyticsMaker != nil {
+		eg.Go(func() error {
+			var err error
+			functions.writeSubstreamAnalytics, err = makers.writeSubstreamAnalyticsMaker(egCtx, &cfg.Endpoints.SubstreamAnalyticsResult, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.SubstreamAnalyticsResult))
+			return err
+		})
+	}
 	if makers.writeJoinedAnalyticsMaker != nil {
 		eg.Go(func() error {
 			var err error
@@ -265,13 +272,6 @@ func (functions *serviceFunctions) scheduleFunctions(tasks makerTaskGroup, ctx c
 		eg.Go(func() error {
 			var err error
 			functions.writeStandardAnalytics, err = makers.writeStandardAnalyticsMaker(egCtx, &cfg.Endpoints.StandardAnalytics, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.StandardAnalytics))
-			return err
-		})
-	}
-	if makers.writeSubstreamAnalyticsMaker != nil {
-		eg.Go(func() error {
-			var err error
-			functions.writeSubstreamAnalytics, err = makers.writeSubstreamAnalyticsMaker(egCtx, &cfg.Endpoints.SubstreamAnalyticsResult, runtime.EndpointMakerEnvironment(env, &cfg.Endpoints.SubstreamAnalyticsResult))
 			return err
 		})
 	}

@@ -15,9 +15,9 @@ import (
 
 type serviceStreams struct {
 	cycleAnalyticsLink            runtime.TypedLinkStream[*types.AnalyticsEvent]
-	analyticsSchedule             runtime.TypedInputStream[string, any, error]
 	consumeOrderProcessed         runtime.TypedInputStream[*types2.OrderProcessed, *types2.OrderProcessed, error]
 	countOrderProcessed           runtime.TypedProcessConsumedStream[*types2.OrderProcessed, *types2.OrderProcessed, error]
+	analyticsSchedule             runtime.TypedInputStream[string, any, error]
 	analyticsOrders               runtime.TypedInputStream[*types.AnalyticsEvent, any, error]
 	splitAnalyticsOrders          runtime.TypedSplitStream[*types.AnalyticsEvent]
 	keyOrdersForJoin              runtime.TypedTransformConsumedStream[*types.AnalyticsEvent, datastruct.KeyValue[string, *types.AnalyticsEvent]]
@@ -43,11 +43,11 @@ type serviceStreams struct {
 	completeCycleAnalytics        runtime.TypedConsumedStream[*types.AnalyticsEvent]
 	writeCycleAnalytics           runtime.TypedSinkStream[*types.AnalyticsEvent, error]
 	continueCycleAnalytics        runtime.TypedConsumedStream[*types.AnalyticsEvent]
-	analyzeAnalyticsSubstream     runtime.TypedSubStream[*types.AnalyticsEvent, *types.AnalyticsResult]
-	buildSubstreamAnalyticsResult runtime.TypedTransformConsumedStream[*types.AnalyticsEvent, *types.AnalyticsResult]
 	substreamAnalyticsInput       runtime.TypedInputStream[*types.AnalyticsEvent, any, error]
 	invokeAnalyticsSubstream      runtime.TypedTransformConsumedStream[*types.AnalyticsEvent, *types.AnalyticsResult]
 	writeSubstreamAnalytics       runtime.TypedSinkStream[*types.AnalyticsResult, error]
+	analyzeAnalyticsSubstream     runtime.TypedSubStream[*types.AnalyticsEvent, *types.AnalyticsResult]
+	buildSubstreamAnalyticsResult runtime.TypedTransformConsumedStream[*types.AnalyticsEvent, *types.AnalyticsResult]
 }
 
 // initStreams preserves the global topological order, including cross-pipeline links.
@@ -57,13 +57,13 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.cycleAnalyticsLink, err = transformation.Link[*types.AnalyticsEvent](&cfg.Streams.CycleAnalyticsLink, env); err != nil {
 		return err
 	}
-	if streams.analyticsSchedule, err = transformation.Input[string, any, error](&cfg.Streams.AnalyticsSchedule, env); err != nil {
-		return err
-	}
 	if streams.consumeOrderProcessed, err = transformation.Input[*types2.OrderProcessed, *types2.OrderProcessed, error](&cfg.Streams.ConsumeOrderProcessed, env); err != nil {
 		return err
 	}
 	if streams.countOrderProcessed, err = transformation.Process[*types2.OrderProcessed, *types2.OrderProcessed, error](&cfg.Streams.CountOrderProcessed, streams.consumeOrderProcessed, functions.countOrderProcessed); err != nil {
+		return err
+	}
+	if streams.analyticsSchedule, err = transformation.Input[string, any, error](&cfg.Streams.AnalyticsSchedule, env); err != nil {
 		return err
 	}
 	if streams.analyticsOrders, err = transformation.Input[*types.AnalyticsEvent, any, error](&cfg.Streams.AnalyticsOrders, env); err != nil {
@@ -147,12 +147,6 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 	if streams.continueCycleAnalytics, err = transformation.Filter[*types.AnalyticsEvent](&cfg.Streams.ContinueCycleAnalytics, streams.splitCycleAnalytics.AddStream(), functions.continueCycleAnalytics); err != nil {
 		return err
 	}
-	if streams.analyzeAnalyticsSubstream, err = transformation.SubStream[*types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.AnalyzeAnalyticsSubstream, env); err != nil {
-		return err
-	}
-	if streams.buildSubstreamAnalyticsResult, err = transformation.Map[*types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.BuildSubstreamAnalyticsResult, streams.analyzeAnalyticsSubstream, functions.buildSubstreamAnalyticsResult); err != nil {
-		return err
-	}
 	if streams.substreamAnalyticsInput, err = transformation.Input[*types.AnalyticsEvent, any, error](&cfg.Streams.SubstreamAnalyticsInput, env); err != nil {
 		return err
 	}
@@ -160,6 +154,12 @@ func (streams *serviceStreams) initStreams(ctx context.Context, cfg *config.Conf
 		return err
 	}
 	if streams.writeSubstreamAnalytics, err = transformation.Sink[*types.AnalyticsResult, error](&cfg.Streams.WriteSubstreamAnalytics, streams.invokeAnalyticsSubstream); err != nil {
+		return err
+	}
+	if streams.analyzeAnalyticsSubstream, err = transformation.SubStream[*types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.AnalyzeAnalyticsSubstream, env); err != nil {
+		return err
+	}
+	if streams.buildSubstreamAnalyticsResult, err = transformation.Map[*types.AnalyticsEvent, *types.AnalyticsResult](&cfg.Streams.BuildSubstreamAnalyticsResult, streams.analyzeAnalyticsSubstream, functions.buildSubstreamAnalyticsResult); err != nil {
 		return err
 	}
 	return err

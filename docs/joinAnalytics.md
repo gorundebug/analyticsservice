@@ -7,17 +7,17 @@ flowchart LR
     s7["Split Analytics Orders"]
     s8["Split Analytics Payments"]
   end
-  s17("Join Order Payment Analytics
+  s20("Join Order Payment Analytics
 AnalyticsResult")
-  s18{{"Key Orders For Join
+  s21{{"Key Orders For Join
 AnalyticsEvent"}}
-  s19{{"Key Payments For Join
+  s22{{"Key Payments For Join
 AnalyticsEvent"}}
-  s20[\"Write Joined Analytics
+  s23[\"Write Joined Analytics
 AnalyticsResult"/]
-  s18 --> s17
-  s19 --> s17
-  s7 -.-> s18
-  s8 -.-> s19
-  s17 --> s20
+  s21 --> s20
+  s22 --> s20
+  s7 -.-> s21
+  s8 -.-> s22
+  s20 --> s23
 ```

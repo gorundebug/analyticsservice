@@ -1,18 +1,18 @@
 package multijoinanalytics
 
 import (
+	"github.com/gorundebug/analyticsservice/internal/types"
+	"github.com/gorundebug/servicelib/transformation"
+	"github.com/stretchr/testify/require"
 	"testing"
-
-	"github.com/stretchr/testify/assert"
 )
 
-// Route high-value analytics results to the first branch and all others to the second branch.
-
 func TestRouteAnalyticsResult_BuildSwitch(t *testing.T) {
-	t.Skip("not yet implemented") // TODO: remove when implementation is ready
 	f := &RouteAnalyticsResult{}
-	// TODO: populate whenItems with transformation.When entries matching your case branches
-	switchFn, err := f.BuildSwitch(nil, nil)
-	assert.NoError(t, err)
-	assert.NotNil(t, switchFn)
+	_, err := f.BuildSwitch(nil, nil)
+	require.Error(t, err)
+	selectBranch, err := f.BuildSwitch(nil, make([]transformation.When, 2))
+	require.NoError(t, err)
+	require.Equal(t, 0, selectBranch(&types.AnalyticsResult{Total: 50}))
+	require.Equal(t, 1, selectBranch(&types.AnalyticsResult{Total: 49}))
 }
