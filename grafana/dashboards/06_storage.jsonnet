@@ -1,14 +1,13 @@
 // Dashboard: Join Storage
 //
-// Metrics group: hashmap_join_storage (labels: service, name)
-//   hashmap_join_storage_count{service, name}           gauge   — current element count
-//   hashmap_join_storage_evictions_total{service, name} counter — items evicted by TTL rotation
+// Join storage metrics (labels: service, name) for HashMap, RocksDB and Aerospike.
 
 local g = import 'github.com/grafana/grafonnet/gen/grafonnet-v11.0.0/main.libsonnet';
 local lib = import '_lib.libsonnet';
 
 local svcFilter     = 'service=~"$service"';
 local storageFilter = '%s, name=~"$storage"' % svcFilter;
+local storageMetric(suffix, filter) = '__name__=~"(hashmap|rocksdb|aerospike)_join_storage_%s", %s' % [suffix, filter];
 
 lib.dashboard(
   title='%s / Join Storage' % lib.svc,
@@ -17,7 +16,7 @@ lib.dashboard(
   variables=[
     lib.dsVar,
     lib.serviceVar,
-    lib.labelVar('storage', 'name', 'hashmap_join_storage_count', svcFilter),
+    lib.labelVar('storage', 'name', '', storageMetric('count', svcFilter)),
   ],
   panels=[
     // -------------------------------------------------------------------------
@@ -29,7 +28,7 @@ lib.dashboard(
       title='Element Count',
       targets=[
         lib.promQ(
-          'hashmap_join_storage_count{%s}' % storageFilter,
+          '{%s}' % storageMetric('count', storageFilter),
           '{{service}} / {{name}}'
         ),
       ],
@@ -41,7 +40,7 @@ lib.dashboard(
       title='Current Element Count',
       targets=[
         lib.promQ(
-          'hashmap_join_storage_count{%s}' % storageFilter,
+          '{%s}' % storageMetric('count', storageFilter),
           '{{service}} / {{name}}'
         ),
       ],
@@ -59,8 +58,8 @@ lib.dashboard(
       title='Eviction Rate',
       targets=[
         lib.rate(
-          'hashmap_join_storage_evictions_total',
-          storageFilter,
+          '',
+          storageMetric('evictions_total', storageFilter),
           '{{service}} / {{name}}'
         ),
       ],
@@ -72,7 +71,7 @@ lib.dashboard(
       title='Total Evictions',
       targets=[
         lib.promQ(
-          'sum(hashmap_join_storage_evictions_total{%s}) by (service, name)' % storageFilter,
+          'sum({%s}) by (service, name)' % storageMetric('evictions_total', storageFilter),
           '{{service}} / {{name}}'
         ),
       ],
@@ -86,17 +85,31 @@ lib.dashboard(
       title='Count vs Eviction Rate (combined)',
       targets=[
         lib.promQ(
-          'hashmap_join_storage_count{%s}' % storageFilter,
+          '{%s}' % storageMetric('count', storageFilter),
           'count {{service}}/{{name}}'
         ),
         lib.rate(
-          'hashmap_join_storage_evictions_total',
-          storageFilter,
+          '',
+          storageMetric('evictions_total', storageFilter),
           'eviction/s {{service}}/{{name}}'
         ),
       ],
       w=24, h=10,
       unit='short',
+    ),
+    lib.row('Storage Errors'),
+    lib.ts(
+      title='Storage Error Rate',
+      targets=[lib.rate('', storageMetric('errors_total', storageFilter), '{{service}} / {{name}}')],
+      w=12, h=8,
+      unit='ops',
+    ),
+    lib.stat(
+      title='Total Storage Errors',
+      targets=[lib.promQ('sum({%s}) by (service, name)' % storageMetric('errors_total', storageFilter), '{{service}} / {{name}}')],
+      w=12, h=4,
+      unit='short',
+      reduceCalc='lastNotNull',
     ),
   ]
 )

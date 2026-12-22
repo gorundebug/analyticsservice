@@ -19,9 +19,9 @@ func TestMultiJoinAnalyticsEvents_MultiJoin(t *testing.T) {
 	orders := []any{&types.AnalyticsEvent{Key: "order-1", Value: 10, Kind: "order"}}
 	payments := []any{&types.AnalyticsEvent{Key: "order-1", Value: 20, Kind: "payment"}}
 	shipments := []any{&types.AnalyticsEvent{Key: "order-1", Value: 30, Kind: "shipment"}}
-	require.False(t, f.MultiJoin(ctx, nil, "order-1", [][]any{orders, payments}, out))
-	require.False(t, f.MultiJoin(ctx, nil, "order-1", [][]any{orders, payments, {"invalid"}}, out))
+	require.False(t, f.MultiJoin(ctx, nil, "order-1", [][]any{orders, payments}, out, nil))
+	require.False(t, f.MultiJoin(ctx, nil, "order-1", [][]any{orders, payments, {"invalid"}}, out, nil))
 	require.Empty(t, collected)
-	require.True(t, f.MultiJoin(ctx, nil, "order-1", [][]any{orders, payments, shipments}, out))
+	require.True(t, f.MultiJoin(ctx, nil, "order-1", [][]any{orders, payments, shipments}, out, nil))
 	require.Equal(t, []*types.AnalyticsResult{{Key: "order-1", Total: 60, Kind: "multi"}}, collected)
 }

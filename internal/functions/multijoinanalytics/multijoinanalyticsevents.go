@@ -16,7 +16,10 @@ var _ transformation.MultiJoinFunction[string, any, *types.AnalyticsResult] = (*
 // MultiJoinAnalyticsEvents
 type MultiJoinAnalyticsEvents struct{}
 
-func (f *MultiJoinAnalyticsEvents) MultiJoin(ctx context.Context, _ runtime.Stream, key string, values [][]interface{}, out runtime.Collect[*types.AnalyticsResult]) bool {
+func (f *MultiJoinAnalyticsEvents) MultiJoin(ctx context.Context, _ runtime.Stream, key string, values [][]interface{}, out runtime.Collect[*types.AnalyticsResult], err error) bool {
+	if err != nil {
+		return false
+	}
 	if len(values) != 3 || len(values[0]) == 0 || len(values[1]) == 0 || len(values[2]) == 0 {
 		return false
 	}

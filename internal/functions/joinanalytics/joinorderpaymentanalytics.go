@@ -16,7 +16,10 @@ var _ transformation.JoinFunction[string, *types.AnalyticsEvent, *types.Analytic
 // JoinOrderPaymentAnalytics
 type JoinOrderPaymentAnalytics struct{}
 
-func (f *JoinOrderPaymentAnalytics) Join(ctx context.Context, _ runtime.Stream, key string, leftValue []*types.AnalyticsEvent, rightValue []*types.AnalyticsEvent, out runtime.Collect[*types.AnalyticsResult]) bool {
+func (f *JoinOrderPaymentAnalytics) Join(ctx context.Context, _ runtime.Stream, key string, leftValue []*types.AnalyticsEvent, rightValue []*types.AnalyticsEvent, out runtime.Collect[*types.AnalyticsResult], err error) bool {
+	if err != nil {
+		return false
+	}
 	if len(leftValue) == 0 || len(rightValue) == 0 {
 		return false
 	}
