@@ -289,6 +289,7 @@ services:
                     source: consumeOrderProcessed
                     type: Process
                     valueType: orderProcessed
+                    visualStyle: account
             analyticsSchedule:
                 analyticsSchedule:
                     endpoint: analyticsSchedule
@@ -543,7 +544,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.203
+    moduleVersion: v0.2.204
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:

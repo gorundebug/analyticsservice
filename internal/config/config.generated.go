@@ -992,6 +992,7 @@ func MakeConfig() *Config {
 				IdSource:            consumeOrderProcessedStreamID,
 				XPos:                -1695,
 				YPos:                -518,
+				VisualStyle:         "account",
 				FunctionPackage:     "analytics",
 				FunctionName:        "CountOrderProcessed",
 				FunctionDescription: "Count successful and unsuccessful orders independently, then return the event unchanged.\n",
