@@ -544,7 +544,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.204
+    moduleVersion: v0.2.205
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:
