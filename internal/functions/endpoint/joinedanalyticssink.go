@@ -30,13 +30,6 @@ type JoinedAnalyticsSinkHandlerState struct {
 // JoinedAnalyticsSink
 type JoinedAnalyticsSink struct{}
 
-// GetStreamID identifies the logical stream; each input value has its own request lifecycle.
-// The ID is carried in the context; handler state is not shared between input values.
-func (ep *JoinedAnalyticsSink) GetStreamID(_ context.Context, _ *types.AnalyticsResult) string {
-	//TODO: return grouping key from *types.AnalyticsResult (e.g. tenant/session ID), or ""
-	return ""
-}
-
 // BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
 // Release any partially created resources before returning an error.
 // // Validate and record the result of the two-way analytics join.

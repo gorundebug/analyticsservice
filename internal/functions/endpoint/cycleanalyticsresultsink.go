@@ -30,13 +30,6 @@ type CycleAnalyticsResultSinkHandlerState struct {
 // CycleAnalyticsResultSink
 type CycleAnalyticsResultSink struct{}
 
-// GetStreamID identifies the logical stream; each input value has its own request lifecycle.
-// The ID is carried in the context; handler state is not shared between input values.
-func (ep *CycleAnalyticsResultSink) GetStreamID(_ context.Context, _ *types.AnalyticsEvent) string {
-	//TODO: return grouping key from *types.AnalyticsEvent (e.g. tenant/session ID), or ""
-	return ""
-}
-
 // BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
 // Release any partially created resources before returning an error.
 // Validate the terminal event emitted after three passes through the feedback cycle.
