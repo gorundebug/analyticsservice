@@ -37,11 +37,12 @@ func (f *MultiJoinAnalyticsEvents) MultiJoin(ctx context.Context, _ runtime.Stre
 	return true
 }
 
-// MakeMultiJoinAnalyticsEvents is instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
+// MultiJoinAnalyticsEventsDependencies contains application-owned dependencies for this maker.
 type MultiJoinAnalyticsEventsDependencies struct{}
 
+// MakeMultiJoinAnalyticsEvents is instantiated once at application startup via its maker function.
+// The returned instance has no built-in synchronization. Protect shared
+// mutable state accessed by its handlers with external synchronization.
 func MakeMultiJoinAnalyticsEvents(ctx context.Context, cfg *runtimecfg.MultiJoinStreamConfig, env environment.ServiceEnvironment, _ *MultiJoinAnalyticsEventsDependencies) (*MultiJoinAnalyticsEvents, error) {
 	return &MultiJoinAnalyticsEvents{}, nil
 }

@@ -66,13 +66,14 @@ func (ep *HighValueAnalyticsSink) EndRequest(_ context.Context, _ runtime.Stream
 	//TODO: flush/commit buffered state, release resources; err != nil means ConsumeMessage failed
 }
 
+// HighValueAnalyticsSinkDependencies contains application-owned dependencies for this maker.
+type HighValueAnalyticsSinkDependencies struct{}
+
 // MakeHighValueAnalyticsSink implements the handler for the HighValueAnalyticsSink local sink endpoint.
 // It receives messages from the stream and writes them to a local destination.
 // Instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
-type HighValueAnalyticsSinkDependencies struct{}
-
+// The returned instance has no built-in synchronization. Protect shared
+// mutable state accessed by its handlers with external synchronization.
 func MakeHighValueAnalyticsSink(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment, _ *HighValueAnalyticsSinkDependencies) (*HighValueAnalyticsSink, error) {
 	return &HighValueAnalyticsSink{}, nil
 }

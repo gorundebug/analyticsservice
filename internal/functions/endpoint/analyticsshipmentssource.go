@@ -95,13 +95,14 @@ func (ep *AnalyticsShipmentsSource) EndRequest(_ context.Context, _ localsource.
 	//TODO: release resources, log outcome (err != nil means processing failed)
 }
 
+// AnalyticsShipmentsSourceDependencies contains application-owned dependencies for this maker.
+type AnalyticsShipmentsSourceDependencies struct{}
+
 // MakeAnalyticsShipmentsSource implements the handler for the AnalyticsShipmentsSource local source endpoint.
 // It reads data from a local source and produces messages into the stream.
 // Instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
-type AnalyticsShipmentsSourceDependencies struct{}
-
+// The returned instance has no built-in synchronization. Protect shared
+// mutable state accessed by its handlers with external synchronization.
 func MakeAnalyticsShipmentsSource(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment, _ *AnalyticsShipmentsSourceDependencies) (*AnalyticsShipmentsSource, error) {
 	return &AnalyticsShipmentsSource{}, nil
 }

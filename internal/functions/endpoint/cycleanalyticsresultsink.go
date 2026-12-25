@@ -66,13 +66,14 @@ func (ep *CycleAnalyticsResultSink) EndRequest(_ context.Context, _ runtime.Stre
 	//TODO: flush/commit buffered state, release resources; err != nil means ConsumeMessage failed
 }
 
+// CycleAnalyticsResultSinkDependencies contains application-owned dependencies for this maker.
+type CycleAnalyticsResultSinkDependencies struct{}
+
 // MakeCycleAnalyticsResultSink implements the handler for the CycleAnalyticsResultSink local sink endpoint.
 // It receives messages from the stream and writes them to a local destination.
 // Instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
-type CycleAnalyticsResultSinkDependencies struct{}
-
+// The returned instance has no built-in synchronization. Protect shared
+// mutable state accessed by its handlers with external synchronization.
 func MakeCycleAnalyticsResultSink(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment, _ *CycleAnalyticsResultSinkDependencies) (*CycleAnalyticsResultSink, error) {
 	return &CycleAnalyticsResultSink{}, nil
 }

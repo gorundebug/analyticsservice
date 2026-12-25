@@ -3,6 +3,7 @@ package analytics
 import (
 	"context"
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
+	"sync"
 
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
@@ -14,12 +15,35 @@ import (
 
 var _ transformation.ProcessFunction[*types.OrderProcessed, *types.OrderProcessed, error] = (*CountOrderProcessed)(nil)
 
-// CountOrderProcessed
+// CountOrderProcessed counts distinct order result events in a local FIFO window.
+// The window retains 65536 identities; eviction, restart or partition reassignment may recount older events.
 type CountOrderProcessed struct {
 	ordersTotal metrics.Int64CounterVec
+	mu          sync.Mutex
+	seen        map[string]struct{}
+	recent      []string
+	next        int
 }
 
 func (f *CountOrderProcessed) Process(ctx context.Context, _ runtime.Stream, value *types.OrderProcessed, out runtime.Collect[*types.OrderProcessed], _ runtime.Collect[error]) {
+	f.mu.Lock()
+	_, duplicate := f.seen[value.EventID]
+	if !duplicate {
+		const capacity = 65536
+		if len(f.recent) == capacity {
+			delete(f.seen, f.recent[f.next])
+			f.recent[f.next] = value.EventID
+			f.next = (f.next + 1) % capacity
+		} else {
+			f.recent = append(f.recent, value.EventID)
+		}
+		f.seen[value.EventID] = struct{}{}
+	}
+	f.mu.Unlock()
+	if duplicate {
+		out.Out(ctx, value)
+		return
+	}
 	result := "unsuccessful"
 	if value.Status == "CONFIRMED" {
 		result = "successful"
@@ -28,19 +52,20 @@ func (f *CountOrderProcessed) Process(ctx context.Context, _ runtime.Stream, val
 	out.Out(ctx, value)
 }
 
-// MakeCountOrderProcessed is instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
+// CountOrderProcessedDependencies contains application-owned dependencies for this maker.
 type CountOrderProcessedDependencies struct{}
 
+// MakeCountOrderProcessed is instantiated once at application startup via its maker function.
+// The recent event window is node-owned and protected by its mutex.
 func MakeCountOrderProcessed(ctx context.Context, cfg *runtimecfg.ProcessStreamConfig, env environment.ServiceEnvironment, _ *CountOrderProcessedDependencies) (*CountOrderProcessed, error) {
 	counter, err := env.Metrics().Scope("analytics", nil).CounterVec(
-		"orders_total", "Number of processed orders by result",
+		"orders_total", "Distinct order result events observed by result (recent ID window)",
 	)
 	if err != nil {
 		return nil, err
 	}
 	return &CountOrderProcessed{
 		ordersTotal: counter,
+		seen:        make(map[string]struct{}),
 	}, nil
 }

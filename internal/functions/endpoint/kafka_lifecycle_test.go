@@ -45,6 +45,7 @@ func TestOrderProcessedSourceDecodesBeforeAcknowledgement(t *testing.T) {
 	require.Zero(t, handler.Concurrency(sc))
 	want := &types.OrderProcessed{
 		OrderID:        "order-1",
+		EventID:        "event-1",
 		Status:         "CONFIRMED",
 		TotalItems:     2,
 		ConfirmedItems: 2,
@@ -58,7 +59,7 @@ func TestOrderProcessedSourceDecodesBeforeAcknowledgement(t *testing.T) {
 		Value: payload,
 	}, result))
 	require.Equal(t, []*types.OrderProcessed{want}, values)
-	require.Equal(t, want.OrderID, result.key)
+	require.Equal(t, want.EventID, result.key)
 	require.Equal(t, result.key, handler.GetMessageID(work, sc, state, want))
 	require.NotNil(t, result.callback)
 	require.False(t, result.done)

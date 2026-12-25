@@ -96,13 +96,14 @@ func (ep *SubstreamAnalyticsInputSource) EndRequest(_ context.Context, _ localso
 	//TODO: release resources, log outcome (err != nil means processing failed)
 }
 
+// SubstreamAnalyticsInputSourceDependencies contains application-owned dependencies for this maker.
+type SubstreamAnalyticsInputSourceDependencies struct{}
+
 // MakeSubstreamAnalyticsInputSource implements the handler for the SubstreamAnalyticsInputSource local source endpoint.
 // It reads data from a local source and produces messages into the stream.
 // Instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
-type SubstreamAnalyticsInputSourceDependencies struct{}
-
+// The returned instance has no built-in synchronization. Protect shared
+// mutable state accessed by its handlers with external synchronization.
 func MakeSubstreamAnalyticsInputSource(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment, _ *SubstreamAnalyticsInputSourceDependencies) (*SubstreamAnalyticsInputSource, error) {
 	return &SubstreamAnalyticsInputSource{}, nil
 }

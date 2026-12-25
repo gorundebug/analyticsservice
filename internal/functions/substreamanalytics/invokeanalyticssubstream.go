@@ -28,13 +28,14 @@ func (f *InvokeAnalyticsSubstream) Map(ctx context.Context, _ runtime.Stream, va
 	}
 }
 
-// MakeInvokeAnalyticsSubstream is instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
+// InvokeAnalyticsSubstreamDependencies contains application-owned dependencies for this maker.
 type InvokeAnalyticsSubstreamDependencies struct {
 	AnalyzeAnalyticsSubstream runtime.SubStream[*types.AnalyticsEvent, *types.AnalyticsResult]
 }
 
+// MakeInvokeAnalyticsSubstream is instantiated once at application startup via its maker function.
+// The returned instance has no built-in synchronization. Protect shared
+// mutable state accessed by its handlers with external synchronization.
 func MakeInvokeAnalyticsSubstream(ctx context.Context, cfg *runtimecfg.MapStreamConfig, env environment.ServiceEnvironment, dependencies *InvokeAnalyticsSubstreamDependencies) (*InvokeAnalyticsSubstream, error) {
 	if dependencies == nil || dependencies.AnalyzeAnalyticsSubstream == nil {
 		return nil, errors.New("analytics SubStream is required")

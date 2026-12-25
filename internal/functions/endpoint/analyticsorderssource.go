@@ -95,13 +95,14 @@ func (ep *AnalyticsOrdersSource) EndRequest(_ context.Context, _ localsource.Str
 	//TODO: release resources, log outcome (err != nil means processing failed)
 }
 
+// AnalyticsOrdersSourceDependencies contains application-owned dependencies for this maker.
+type AnalyticsOrdersSourceDependencies struct{}
+
 // MakeAnalyticsOrdersSource implements the handler for the AnalyticsOrdersSource local source endpoint.
 // It reads data from a local source and produces messages into the stream.
 // Instantiated once at application startup via its maker function.
-// Fields of this struct are not protected by any synchronization — do not use
-// shared mutable state here without external synchronization.
-type AnalyticsOrdersSourceDependencies struct{}
-
+// The returned instance has no built-in synchronization. Protect shared
+// mutable state accessed by its handlers with external synchronization.
 func MakeAnalyticsOrdersSource(ctx context.Context, cfg *runtimecfg.CustomEndpointConfig, env environment.ServiceEnvironment, _ *AnalyticsOrdersSourceDependencies) (*AnalyticsOrdersSource, error) {
 	return &AnalyticsOrdersSource{}, nil
 }

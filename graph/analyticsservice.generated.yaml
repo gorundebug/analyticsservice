@@ -118,7 +118,7 @@ dataConnectors:
                 createTopic: true
                 enabled: true
                 functionDescription: |
-                    Exchange OrderProcessed events keyed by order ID.
+                    Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. Include a stable event ID so consumers can recognize redelivery of the same result.
                     Producers include the final status, processing time, total and confirmed item counts, and a failure reason for unsuccessful orders.
                     Consumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.
                 functionInitializerGroup: ""
@@ -280,7 +280,7 @@ services:
                     valueType: orderProcessed
                 countOrderProcessed:
                     functionDescription: |
-                        Count successful and unsuccessful orders independently, then return the event unchanged.
+                        Count successful and unsuccessful order result events using the event ID to recognize redelivery, then return every event unchanged for acknowledgement.
                     functionInitializerGroup: ""
                     functionModule: ""
                     functionName: CountOrderProcessed
@@ -544,7 +544,7 @@ services:
         startupHandler: health/startup
         statusHandler: status
 settings:
-    moduleVersion: v0.2.206
+    moduleVersion: v0.2.207
     name: Example
     repoPath: github.com/gorundebug/goexample
 types:
@@ -577,7 +577,7 @@ types:
         useAlias: false
     orderProcessed:
         definitionFormat: Native
-        description: 'Final order-processing event. Fields: OrderID string, Status string, ProcessedAt time.Time, TotalItems int, ConfirmedItems int, FailureReason string.'
+        description: 'Order result or timeout event. Fields: OrderID string, EventID string, Status string, ProcessedAt time.Time, TotalItems int, ConfirmedItems int, FailureReason string. EventID identifies the result independently of delivery time.'
         module: model
         name: OrderProcessed
         publicType: false
