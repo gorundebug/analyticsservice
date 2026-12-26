@@ -3,31 +3,46 @@ package app
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/gorundebug/servicelib/runtime"
+	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
+	config "github.com/gorundebug/analyticsservice/internal/config"
 	types "github.com/gorundebug/analyticsservice/internal/types"
 )
 
+type serviceSubStreams struct {
+	analyzeAnalyticsSubstream analyzeAnalyticsSubstreamSubStreamHandle
+}
+
+// bindConfig identifies the SubStreams before makers run.
+func (substreams *serviceSubStreams) bindConfig(cfg *config.Config) {
+	substreams.analyzeAnalyticsSubstream.cfg = &cfg.Streams.AnalyzeAnalyticsSubstream
+}
+
+// bind resolves every handle once, when the streams are built.
+func (substreams *serviceSubStreams) bind(streams *serviceStreams) {
+	substreams.analyzeAnalyticsSubstream.stream = streams.analyzeAnalyticsSubstream
+}
+
 // AnalyzeAnalyticsSubstream returns a callable service-local graph.
-// The handle can be injected by a custom maker before streams are initialized.
-func (s *Service) AnalyzeAnalyticsSubstream() runtime.SubStream[*types.AnalyticsEvent, *types.AnalyticsResult] {
-	return analyzeAnalyticsSubstreamSubStreamHandle{service: s}
+// A custom maker can inject the handle and pass it to RegisterSubStreamCall of
+// the maker environment. Do not invoke it before the graph is built.
+func (s *Service) AnalyzeAnalyticsSubstream() runtime.SubStreamHandle[*types.AnalyticsEvent, *types.AnalyticsResult] {
+	return &s.substreams.analyzeAnalyticsSubstream
 }
 
 type analyzeAnalyticsSubstreamSubStreamHandle struct {
-	service *Service
+	cfg    runtimecfg.StreamConfig
+	stream runtime.SubStream[*types.AnalyticsEvent, *types.AnalyticsResult]
 }
 
-func (h analyzeAnalyticsSubstreamSubStreamHandle) Consume(
+func (h *analyzeAnalyticsSubstreamSubStreamHandle) GetConfig() runtimecfg.StreamConfig { return h.cfg }
+
+func (h *analyzeAnalyticsSubstreamSubStreamHandle) Consume(
 	ctx context.Context,
 	value *types.AnalyticsEvent,
 	collector runtime.SubStreamCollector[*types.AnalyticsResult],
 ) error {
-	stream := h.service.streams.analyzeAnalyticsSubstream
-	if stream == nil {
-		return fmt.Errorf("SubStream %s is not initialized", "Analyze Analytics Substream")
-	}
-	return stream.Consume(ctx, value, collector)
+	return h.stream.Consume(ctx, value, collector)
 }

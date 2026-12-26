@@ -36,9 +36,12 @@ Customize business logic and makers in user-owned files, not generated files.
 ```bash
 make build            # [host] generate owned protobuf code and build the service
 make run              # [host] run with generated config files
-make test             # [host] run Go tests
-make lint             # [host] run golangci-lint
-make lint-fix         # [host] apply supported golangci-lint fixes
+make test             # [Docker] run Go tests from copied sources
+make test-host        # [host] run Go tests with the local toolchain
+make lint             # [Docker] run golangci-lint on copied sources
+make lint-fix         # [Docker] apply supported golangci-lint fixes
+make lint-host        # [host] run golangci-lint with the local toolchain
+make lint-fix-host    # [host] apply golangci-lint fixes with the local toolchain
 make gen-proto        # [host] regenerate service-owned protobuf code
 make fmt-proto        # [host] format service-owned .proto files
 make act              # [Docker] run repository CI locally through act

@@ -95,6 +95,42 @@ RUN --mount=type=cache,id=servicegen-go-mod-v1-${TARGETARCH},target=/go/pkg/mod,
 FROM builder AS development
 RUN servicegen-download-env --retry go install github.com/go-delve/delve/cmd/dlv@v1.25.2
 
+# Unit tests run while this stage is built, so a failing test fails the build.
+FROM builder AS test
+RUN --mount=type=cache,id=servicegen-go-mod-v1-${TARGETARCH},target=/go/pkg/mod,sharing=locked \
+    --mount=type=cache,id=servicegen-go-build-v1-${TARGETARCH},target=/root/.cache/go-build,sharing=locked \
+    CGO_ENABLED=0 go test -mod=mod ./...
+
+FROM builder AS lint
+RUN --mount=type=cache,id=servicegen-go-mod-v1-${TARGETARCH},target=/go/pkg/mod,sharing=locked \
+    --mount=type=cache,id=servicegen-go-build-v1-${TARGETARCH},target=/root/.cache/go-build,sharing=locked \
+    --mount=type=cache,id=servicegen-go-lint-v1-${TARGETARCH},target=/opt/lint,sharing=locked \
+    set -eu; \
+    export GOFLAGS="${GOFLAGS:-} -mod=mod" GOLANGCI_LINT_CACHE=/opt/lint/cache; \
+    golangci_lint=/opt/lint/golangci-lint-2.12.2/golangci-lint; \
+    if [ ! -x "$golangci_lint" ]; then \
+      servicegen-download-env --retry env GOFLAGS= GOBIN="${golangci_lint%/*}" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2; \
+    fi; \
+    "$golangci_lint" run ./...
+
+FROM builder AS lint-fix
+RUN --mount=type=cache,id=servicegen-go-mod-v1-${TARGETARCH},target=/go/pkg/mod,sharing=locked \
+    --mount=type=cache,id=servicegen-go-build-v1-${TARGETARCH},target=/root/.cache/go-build,sharing=locked \
+    --mount=type=cache,id=servicegen-go-lint-v1-${TARGETARCH},target=/opt/lint,sharing=locked \
+    set -eu; \
+    export GOFLAGS="${GOFLAGS:-} -mod=mod" GOLANGCI_LINT_CACHE=/opt/lint/cache; \
+    golangci_lint=/opt/lint/golangci-lint-2.12.2/golangci-lint; \
+    if [ ! -x "$golangci_lint" ]; then \
+      servicegen-download-env --retry env GOFLAGS= GOBIN="${golangci_lint%/*}" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.12.2; \
+    fi; \
+    touch /tmp/fix-start; status=0; \
+    { "$golangci_lint" run --fix ./...; } >/tmp/fix.log 2>&1 || status=$?; \
+    echo "$status" >/tmp/fix.status; mkdir -p /fixed; \
+    find . -type f -name '*.go' -newer /tmp/fix-start -not -path '*/node_modules/*' -exec cp --parents {} /fixed \;
+# Running this image writes the corrected files into the project mounted at
+# /source. Files that exist only in the image are left out.
+ENTRYPOINT ["/bin/sh", "-c", "cat /tmp/fix.log; cd /fixed; find . -type f | while IFS= read -r file; do if [ -f \"/source/$file\" ] && ! cmp -s \"$file\" \"/source/$file\"; then cat \"$file\" > \"/source/$file\"; echo \"fixed $file\"; fi; done; exit $(cat /tmp/fix.status)"]
+
 FROM builder AS compiler
 # The generated source tree intentionally contains no environment-specific
 # go.sum. Resolve the local source-context graph only inside this disposable

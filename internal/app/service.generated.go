@@ -18,18 +18,20 @@ import (
 
 type Service struct {
 	runtime.ServiceApp
-	makers    serviceMakers
-	functions serviceFunctions
-	streams   serviceStreams
-	endpoints serviceEndpoints
-	clients   serviceClients
-	servers   serviceServers
+	makers     serviceMakers
+	functions  serviceFunctions
+	streams    serviceStreams
+	substreams serviceSubStreams
+	endpoints  serviceEndpoints
+	clients    serviceClients
+	servers    serviceServers
 }
 
 func (s *Service) Config() *config.Config { return s.ServiceApp.GetConfig().(*config.Config) }
 
 func (s *Service) buildRuntime(ctx context.Context) error {
 	cfg := s.Config()
+	s.substreams.bindConfig(cfg)
 	if err := s.makers.initMakers(ctx); err != nil {
 		return fmt.Errorf("init makers failed: %w", err)
 	}
@@ -65,10 +67,14 @@ func (s *Service) buildGraph(ctx context.Context, cfg *config.Config, env runtim
 	if err := s.streams.build(); err != nil {
 		return err
 	}
+	s.substreams.bind(&s.streams)
 	if err := s.endpoints.initEndpoints(s); err != nil {
 		return err
 	}
-	return s.streams.finish()
+	if err := s.streams.finish(); err != nil {
+		return err
+	}
+	return runtime.FinishSubStreamCalls(env)
 }
 func (s *Service) StartService(ctx context.Context) error {
 	if err := s.buildRuntime(ctx); err != nil {

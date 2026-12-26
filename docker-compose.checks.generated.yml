@@ -1,0 +1,5 @@
+services:
+  analyticsservice:
+    image: analyticsservice:${CHECK_TARGET:-test}
+    build:
+      target: ${CHECK_TARGET:-test}

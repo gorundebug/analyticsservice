@@ -11,6 +11,7 @@ BIN_DIR := $(PROJECT_DIR)/bin
 COMPOSE := docker compose -f $(if $(wildcard docker-compose.yml),docker-compose.yml,docker-compose.generated.yml)
 COMPOSE_DEV := $(COMPOSE) -f docker-compose.dev.generated.yml
 COMPOSE_RACE := $(COMPOSE) -f docker-compose.race.generated.yml
+COMPOSE_CHECKS := $(COMPOSE) -f docker-compose.checks.generated.yml
 TOOLS_DIR ?= $(abspath ./tools)
 BUF := $(TOOLS_DIR)/buf
 PROTOC ?= $(TOOLS_DIR)/protoc
@@ -20,7 +21,7 @@ ACT_VERSION := v0.2.144
 ACT := $(TOOLS_DIR)/act
 OS := $(shell uname -s)
 ARCH := $(shell uname -m)
-GOSERVICELIB_SOURCE_CONTEXT ?= https://github.com/gorundebug/servicelib.git\#v0.2.211
+GOSERVICELIB_SOURCE_CONTEXT ?= https://github.com/gorundebug/servicelib.git\#v0.2.212
 RUNTIME_STRIP ?= ON
 # Keep SHELL relative: GNU Make parses an absolute shell path containing spaces as words.
 DEPENDENCY_DOWNLOAD_ENV := $(if $(wildcard dependency-download-env.generated.sh),./dependency-download-env.generated.sh,$(if $(wildcard ../dependency-download-env.generated.sh),../dependency-download-env.generated.sh,/bin/sh))
@@ -29,7 +30,7 @@ SHELL := $(DEPENDENCY_DOWNLOAD_ENV)
 export
 
 DEPENDENCY_DOCKER_TARGETS := docker-build docker-up docker-build-dev docker-up-dev debug \
-	race-build race-up race-start
+	race-build race-up race-start test lint lint-fix
 include dependency-proxy.generated.mk
 
 USE_LOCAL_MODULES ?= 0
@@ -46,15 +47,15 @@ ifneq ($(strip $(DEPENDENCY_PROXY_DIR)),)
 # Keep an explicit environment/command-line source context for local framework
 # development. Only replace the generated release default with the proxy URL.
 ifeq ($(origin GOSERVICELIB_SOURCE_CONTEXT),file)
-GOSERVICELIB_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.211
+GOSERVICELIB_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/servicelib.git\#v0.2.212
 endif
 export GOSERVICELIB_SOURCE_CONTEXT
 ifneq ($(strip $(USE_LOCAL_MODULES)),1)
-export MODEL_GO_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/model_go.git\#v0.2.211
+export MODEL_GO_SOURCE_CONTEXT := $(DEPENDENCY_GIT_MIRROR_DOCKER_BASE)/github.com/gorundebug/model_go.git\#v0.2.212
 endif
 endif
 
-.PHONY: all build clean run test lint lint-fix act gen-proto service_build service_build_linux fmt-proto \
+.PHONY: all build clean run test test-host lint lint-host lint-fix lint-fix-host act gen-proto service_build service_build_linux fmt-proto \
 	docker-build docker-build-dev docker-up docker-up-dev debug docker-down docker-down-dev hooks help \
 	race-build race-up race-start race-down
 
@@ -131,19 +132,29 @@ race-down: ## [Docker] Stop the standalone Go race service within 7 seconds
 	$(COMPOSE_RACE) down --timeout "$${RACE_STOP_TIMEOUT:-7}" --remove-orphans || status=1; \
 	exit $$status
 
-test: ## [host] Run Go tests
+test: ## [Docker] Run Go tests from copied sources
+	@CHECK_TARGET=test BUILDKIT_PROGRESS=plain $(COMPOSE_CHECKS) build $(SERVICE_NAME)
+
+test-host: ## [host] Run Go tests with the local toolchain
 	go test ./...
 
-lint: $(call make_escape_path,$(GOLANGCI_LINT)) ## [host] Run golangci-lint
+lint: ## [Docker] Run golangci-lint on copied sources
+	@CHECK_TARGET=lint BUILDKIT_PROGRESS=plain $(COMPOSE_CHECKS) build $(SERVICE_NAME)
+
+lint-fix: ## [Docker] Apply supported golangci-lint fixes to this directory
+	@CHECK_TARGET=lint-fix $(COMPOSE_CHECKS) build $(SERVICE_NAME)
+	@docker run --rm -v "$(MODULE_DIR):/source" $(SERVICE_NAME):lint-fix
+
+lint-host: $(call make_escape_path,$(GOLANGCI_LINT)) ## [host] Run golangci-lint with the local toolchain
 	"$(GOLANGCI_LINT)" run ./...
 
-lint-fix: $(call make_escape_path,$(GOLANGCI_LINT)) ## [host] Apply supported golangci-lint fixes
+lint-fix-host: $(call make_escape_path,$(GOLANGCI_LINT)) ## [host] Apply golangci-lint fixes with the local toolchain
 	"$(GOLANGCI_LINT)" run --fix ./...
 
 $(call make_escape_path,$(GOLANGCI_LINT)):
 	@mkdir -p "$(TOOLS_DIR)"
 	@echo "Installing golangci-lint $(GOLANGCI_LINT_VERSION)..."
-	@GOBIN="$(TOOLS_DIR)" go install github.com/golangci/golangci-lint/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
+	@GOBIN="$(TOOLS_DIR)" go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
 
 $(call make_escape_path,$(ACT)):
 	@mkdir -p "$(TOOLS_DIR)"
