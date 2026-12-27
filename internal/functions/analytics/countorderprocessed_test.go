@@ -2,11 +2,12 @@ package analytics
 
 import (
 	"context"
+	"testing"
+
 	"github.com/gorundebug/model_go/pkg/types"
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment/metrics"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 type resultCounterVec map[string]*resultCounter

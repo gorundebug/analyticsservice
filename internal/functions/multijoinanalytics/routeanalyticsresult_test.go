@@ -1,10 +1,12 @@
 package multijoinanalytics
 
 import (
-	"github.com/gorundebug/analyticsservice/internal/types"
+	"testing"
+
 	"github.com/gorundebug/servicelib/transformation"
 	"github.com/stretchr/testify/require"
-	"testing"
+
+	"github.com/gorundebug/analyticsservice/internal/types"
 )
 
 func TestRouteAnalyticsResult_BuildSwitch(t *testing.T) {

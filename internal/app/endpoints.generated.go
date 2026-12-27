@@ -4,10 +4,11 @@ package app
 import (
 	"github.com/gorundebug/servicelib/runtime"
 
+	types2 "github.com/gorundebug/model_go/pkg/types"
+
 	cron "github.com/gorundebug/analyticsservice/internal/functions/cron"
 	endpoint "github.com/gorundebug/analyticsservice/internal/functions/endpoint"
 	types "github.com/gorundebug/analyticsservice/internal/types"
-	types2 "github.com/gorundebug/model_go/pkg/types"
 )
 
 type serviceHandlers struct {

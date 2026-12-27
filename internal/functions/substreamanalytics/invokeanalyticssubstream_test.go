@@ -2,10 +2,12 @@ package substreamanalytics
 
 import (
 	"context"
-	"github.com/gorundebug/analyticsservice/internal/types"
+	"testing"
+
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/stretchr/testify/require"
-	"testing"
+
+	"github.com/gorundebug/analyticsservice/internal/types"
 )
 
 type analyticsSubstreamFunc func(context.Context, *types.AnalyticsEvent, runtime.SubStreamCollector[*types.AnalyticsResult]) error

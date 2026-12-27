@@ -2,11 +2,13 @@ package joinanalytics
 
 import (
 	"context"
-	"github.com/gorundebug/analyticsservice/internal/types"
+	"testing"
+
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/datastruct"
 	"github.com/stretchr/testify/require"
-	"testing"
+
+	"github.com/gorundebug/analyticsservice/internal/types"
 )
 
 func TestKeyOrdersForJoin_KeyBy(t *testing.T) {

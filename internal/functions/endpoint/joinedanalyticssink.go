@@ -3,6 +3,7 @@ package endpoint
 import (
 	"context"
 	"fmt"
+
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
 	localsink "github.com/gorundebug/servicelib/datasink/localsink"

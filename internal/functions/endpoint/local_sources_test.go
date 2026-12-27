@@ -6,11 +6,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/gorundebug/analyticsservice/internal/types"
 	"github.com/gorundebug/servicelib/datasource/localsource"
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/gorundebug/servicelib/runtime/environment"
 	"github.com/gorundebug/servicelib/runtime/environment/log"
+
+	"github.com/gorundebug/analyticsservice/internal/types"
 )
 
 type mappingEnvironment struct{ environment.ServiceEnvironment }

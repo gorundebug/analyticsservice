@@ -2,10 +2,12 @@ package joinanalytics
 
 import (
 	"context"
-	"github.com/gorundebug/analyticsservice/internal/types"
+	"testing"
+
 	"github.com/gorundebug/servicelib/runtime"
 	"github.com/stretchr/testify/require"
-	"testing"
+
+	"github.com/gorundebug/analyticsservice/internal/types"
 )
 
 func TestJoinOrderPaymentAnalytics_Join(t *testing.T) {
