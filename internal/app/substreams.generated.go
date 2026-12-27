@@ -15,7 +15,7 @@ type serviceSubStreams struct {
 	analyzeAnalyticsSubstream analyzeAnalyticsSubstreamSubStreamHandle
 }
 
-// bindConfig identifies the SubStreams before makers run.
+// bindConfig identifies the callable entries before makers run.
 func (substreams *serviceSubStreams) bindConfig(cfg *config.Config) {
 	substreams.analyzeAnalyticsSubstream.cfg = &cfg.Streams.AnalyzeAnalyticsSubstream
 }
