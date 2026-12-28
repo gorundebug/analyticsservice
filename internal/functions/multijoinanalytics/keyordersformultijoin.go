@@ -15,7 +15,9 @@ import (
 
 var _ transformation.KeyByFunction[*types.AnalyticsEvent, string, *types.AnalyticsEvent] = (*KeyOrdersForMultiJoin)(nil)
 
-// KeyOrdersForMultiJoin
+// KeyOrdersForMultiJoin has this behaviour:
+//
+// Key the order analytics event for the multi-way join.
 type KeyOrdersForMultiJoin struct{}
 
 func (f *KeyOrdersForMultiJoin) KeyBy(ctx context.Context, _ runtime.Stream, value *types.AnalyticsEvent, out runtime.Collect[datastruct.KeyValue[string, *types.AnalyticsEvent]]) {

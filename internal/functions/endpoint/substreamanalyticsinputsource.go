@@ -24,7 +24,9 @@ func MakeEndpointConsumerSubstreamAnalyticsInputSource(stream runtime.TypedInput
 type SubstreamAnalyticsInputSourceHandlerState struct {
 }
 
-// SubstreamAnalyticsInputSource
+// SubstreamAnalyticsInputSource has this behaviour:
+//
+// Produce one analytics event with key substream and value 7 for the service-local SubStream example.
 type SubstreamAnalyticsInputSource struct {
 }
 
@@ -42,13 +44,11 @@ func (ep *SubstreamAnalyticsInputSource) Start(ctx context.Context, consumer run
 
 // Stop asks the custom producer to stop accepting new work.
 func (ep *SubstreamAnalyticsInputSource) Stop(_ context.Context) {
-	//TODO: stop producer resources
 }
 
 // Concurrency returns the maximum number of messages processed concurrently.
 // Return 0 for unlimited concurrency.
 func (ep *SubstreamAnalyticsInputSource) Concurrency(_ localsource.StreamContext[*types.AnalyticsEvent, any, error]) int {
-	//TODO: return max concurrent goroutines, or 0 for unlimited
 	return 0
 }
 
@@ -57,10 +57,7 @@ func (ep *SubstreamAnalyticsInputSource) Concurrency(_ localsource.StreamContext
 //   - Initialise per-value state in SubstreamAnalyticsInputSourceHandlerState
 //   - Return non-nil error to reject the value — framework will NOT call
 //     ConsumeMessage or EndRequest; release any acquired resources here.
-//
-// // Produce one deterministic analytics event that invokes the service-local SubStream example.
 func (ep *SubstreamAnalyticsInputSource) BeginRequest(ctx context.Context, _ localsource.StreamContext[*types.AnalyticsEvent, any, error]) (context.Context, SubstreamAnalyticsInputSourceHandlerState, error) {
-	//TODO: initialise SubstreamAnalyticsInputSourceHandlerState; return error to reject this value
 	return ctx, SubstreamAnalyticsInputSourceHandlerState{}, nil
 }
 
@@ -86,7 +83,6 @@ func (ep *SubstreamAnalyticsInputSource) ConsumeMessage(ctx context.Context, sc 
 // route async pipeline results back to the correct ResultContext callback.
 // Return "" if this endpoint does not use async result routing.
 func (ep *SubstreamAnalyticsInputSource) GetMessageID(_ context.Context, _ localsource.StreamContext[*types.AnalyticsEvent, any, error], _ SubstreamAnalyticsInputSourceHandlerState, _ any) string {
-	//TODO: return stable ID from any (e.g. request_id field), or ""
 	return ""
 }
 
@@ -94,7 +90,6 @@ func (ep *SubstreamAnalyticsInputSource) GetMessageID(_ context.Context, _ local
 // err is the first non-nil error from any earlier stage; nil on the happy path.
 // Does NOT return an error — log or record metrics here; release resources.
 func (ep *SubstreamAnalyticsInputSource) EndRequest(_ context.Context, _ localsource.StreamContext[*types.AnalyticsEvent, any, error], err error, _ SubstreamAnalyticsInputSourceHandlerState) {
-	//TODO: release resources, log outcome (err != nil means processing failed)
 }
 
 // SubstreamAnalyticsInputSourceDependencies contains application-owned dependencies for this maker.

@@ -2,12 +2,13 @@ package cron
 
 import (
 	"context"
+	"testing"
+
 	"github.com/gorundebug/servicelib/runtime"
 	cfg "github.com/gorundebug/servicelib/runtime/config"
 	"github.com/gorundebug/servicelib/runtime/environment"
 	"github.com/gorundebug/servicelib/runtime/environment/log"
 	"github.com/stretchr/testify/require"
-	"testing"
 )
 
 type scheduleEnvironment struct{ environment.ServiceEnvironment }

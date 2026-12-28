@@ -28,14 +28,14 @@ func MakeEndpointConsumerSubstreamAnalyticsResultSink(stream runtime.TypedSinkSt
 type SubstreamAnalyticsResultSinkHandlerState struct {
 }
 
-// SubstreamAnalyticsResultSink
+// SubstreamAnalyticsResultSink has this behaviour:
+//
+// Accept only the SubStream result with key substream and total 14; return an error for any other result.
 type SubstreamAnalyticsResultSink struct{}
 
 // BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
 // Release any partially created resources before returning an error.
-// // Validate and record the result returned by the service-local SubStream example.
 func (ep *SubstreamAnalyticsResultSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, SubstreamAnalyticsResultSinkHandlerState, error) {
-	//TODO: initialise SubstreamAnalyticsResultSinkHandlerState, set up any per-request resources
 	return ctx, SubstreamAnalyticsResultSinkHandlerState{}, nil
 }
 
@@ -57,7 +57,6 @@ func (ep *SubstreamAnalyticsResultSink) ConsumeMessage(_ context.Context, _ runt
 // err is the first non-nil error from ConsumeMessage; nil on the happy path.
 // Does NOT return an error — flush/commit here; release resources.
 func (ep *SubstreamAnalyticsResultSink) EndRequest(_ context.Context, _ runtime.Stream, err error, _ SubstreamAnalyticsResultSinkHandlerState) {
-	//TODO: flush/commit buffered state, release resources; err != nil means ConsumeMessage failed
 }
 
 // SubstreamAnalyticsResultSinkDependencies contains application-owned dependencies for this maker.

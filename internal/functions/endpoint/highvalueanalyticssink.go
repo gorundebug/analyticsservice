@@ -28,14 +28,14 @@ func MakeEndpointConsumerHighValueAnalyticsSink(stream runtime.TypedSinkStream[*
 type HighValueAnalyticsSinkHandlerState struct {
 }
 
-// HighValueAnalyticsSink
+// HighValueAnalyticsSink has this behaviour:
+//
+// Accept only the multi-way join result with key high-value and total 60; return an error for any other result.
 type HighValueAnalyticsSink struct{}
 
 // BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
 // Release any partially created resources before returning an error.
-// // Validate and record analytics results routed to the high-value Case branch.
 func (ep *HighValueAnalyticsSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, HighValueAnalyticsSinkHandlerState, error) {
-	//TODO: initialise HighValueAnalyticsSinkHandlerState, set up any per-request resources
 	return ctx, HighValueAnalyticsSinkHandlerState{}, nil
 }
 
@@ -57,7 +57,6 @@ func (ep *HighValueAnalyticsSink) ConsumeMessage(_ context.Context, _ runtime.St
 // err is the first non-nil error from ConsumeMessage; nil on the happy path.
 // Does NOT return an error — flush/commit here; release resources.
 func (ep *HighValueAnalyticsSink) EndRequest(_ context.Context, _ runtime.Stream, err error, _ HighValueAnalyticsSinkHandlerState) {
-	//TODO: flush/commit buffered state, release resources; err != nil means ConsumeMessage failed
 }
 
 // HighValueAnalyticsSinkDependencies contains application-owned dependencies for this maker.

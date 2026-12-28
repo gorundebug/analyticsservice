@@ -28,14 +28,14 @@ func MakeEndpointConsumerStandardAnalyticsSink(stream runtime.TypedSinkStream[*t
 type StandardAnalyticsSinkHandlerState struct {
 }
 
-// StandardAnalyticsSink
+// StandardAnalyticsSink has this behaviour:
+//
+// Accept only the multi-way join result with key standard and total 6; return an error for any other result.
 type StandardAnalyticsSink struct{}
 
 // BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
 // Release any partially created resources before returning an error.
-// // Validate and record analytics results routed to the standard Case branch.
 func (ep *StandardAnalyticsSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, StandardAnalyticsSinkHandlerState, error) {
-	//TODO: initialise StandardAnalyticsSinkHandlerState, set up any per-request resources
 	return ctx, StandardAnalyticsSinkHandlerState{}, nil
 }
 
@@ -57,7 +57,6 @@ func (ep *StandardAnalyticsSink) ConsumeMessage(_ context.Context, _ runtime.Str
 // err is the first non-nil error from ConsumeMessage; nil on the happy path.
 // Does NOT return an error — flush/commit here; release resources.
 func (ep *StandardAnalyticsSink) EndRequest(_ context.Context, _ runtime.Stream, err error, _ StandardAnalyticsSinkHandlerState) {
-	//TODO: flush/commit buffered state, release resources; err != nil means ConsumeMessage failed
 }
 
 // StandardAnalyticsSinkDependencies contains application-owned dependencies for this maker.

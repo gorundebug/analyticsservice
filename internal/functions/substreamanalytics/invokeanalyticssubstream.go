@@ -3,6 +3,7 @@ package substreamanalytics
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
@@ -15,7 +16,9 @@ import (
 
 var _ transformation.MapFunction[*types.AnalyticsEvent, *types.AnalyticsResult] = (*InvokeAnalyticsSubstream)(nil)
 
-// InvokeAnalyticsSubstream
+// InvokeAnalyticsSubstream has this behaviour:
+//
+// Invoke the service-local analytics SubStream and emit its returned result.
 type InvokeAnalyticsSubstream struct {
 	substream runtime.SubStream[*types.AnalyticsEvent, *types.AnalyticsResult]
 }
@@ -25,7 +28,7 @@ func (f *InvokeAnalyticsSubstream) Map(ctx context.Context, _ runtime.Stream, va
 		out.Out(resultCtx, result)
 		return true
 	})); err != nil {
-		panic(err)
+		panic(fmt.Errorf("invoke analytics SubStream: %w", err))
 	}
 }
 

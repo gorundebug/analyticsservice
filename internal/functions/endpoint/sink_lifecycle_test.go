@@ -4,12 +4,13 @@ import (
 	"context"
 	"testing"
 
-	"github.com/gorundebug/analyticsservice/internal/types"
 	"github.com/gorundebug/servicelib/datasink/localsink"
 	"github.com/gorundebug/servicelib/runtime"
 	cfg "github.com/gorundebug/servicelib/runtime/config"
 	"github.com/gorundebug/servicelib/runtime/environment"
 	"github.com/stretchr/testify/require"
+
+	"github.com/gorundebug/analyticsservice/internal/types"
 )
 
 func checkTerminalSink[S, T any, H localsink.EndpointHandler[S, T, error], D any](t *testing.T, maker func(context.Context, *cfg.CustomEndpointConfig, environment.ServiceEnvironment, *D) (H, error), valid, invalid T) {

@@ -64,16 +64,18 @@ func TestOrderProcessedSourceDecodesBeforeAcknowledgement(t *testing.T) {
 	require.NotNil(t, result.callback)
 	require.False(t, result.done)
 	handler.EndRequest(work, sc, nil, state)
-	work, state, err = handler.BeginRequest(ctx, sc)
-	require.NoError(t, err)
-	bad := &orderResultContext{}
-	err = handler.ConsumeMessage(work, sc, state, kafka.ConsumerMessage{
-		Value: []byte("invalid"),
-	}, bad)
-	require.Error(t, err)
-	handler.EndRequest(work, sc, err, state)
-	require.Nil(t, bad.callback)
-	require.False(t, bad.done)
+	for _, payload := range []string{"invalid", `{"order_id":"order-1"}`} {
+		work, state, err = handler.BeginRequest(ctx, sc)
+		require.NoError(t, err)
+		bad := &orderResultContext{}
+		err = handler.ConsumeMessage(work, sc, state, kafka.ConsumerMessage{
+			Value: []byte(payload),
+		}, bad)
+		require.Error(t, err)
+		handler.EndRequest(work, sc, err, state)
+		require.Nil(t, bad.callback)
+		require.False(t, bad.done)
+	}
 	require.Len(t, values, 1)
 	fault := errors.New("broker unavailable")
 	handler.OnError(ctx, sc, fault)

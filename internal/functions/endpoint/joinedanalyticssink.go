@@ -28,14 +28,15 @@ func MakeEndpointConsumerJoinedAnalyticsSink(stream runtime.TypedSinkStream[*typ
 type JoinedAnalyticsSinkHandlerState struct {
 }
 
-// JoinedAnalyticsSink
+// JoinedAnalyticsSink has this behaviour:
+//
+// Accept only the two-way join results with key high-value and total 30 or key standard and total 3; return an error
+// for any other result.
 type JoinedAnalyticsSink struct{}
 
 // BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
 // Release any partially created resources before returning an error.
-// // Validate and record the result of the two-way analytics join.
 func (ep *JoinedAnalyticsSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, JoinedAnalyticsSinkHandlerState, error) {
-	//TODO: initialise JoinedAnalyticsSinkHandlerState, set up any per-request resources
 	return ctx, JoinedAnalyticsSinkHandlerState{}, nil
 }
 
@@ -62,7 +63,6 @@ func (ep *JoinedAnalyticsSink) ConsumeMessage(_ context.Context, _ runtime.Strea
 // err is the first non-nil error from ConsumeMessage; nil on the happy path.
 // Does NOT return an error — flush/commit here; release resources.
 func (ep *JoinedAnalyticsSink) EndRequest(_ context.Context, _ runtime.Stream, err error, _ JoinedAnalyticsSinkHandlerState) {
-	//TODO: flush/commit buffered state, release resources; err != nil means ConsumeMessage failed
 }
 
 // JoinedAnalyticsSinkDependencies contains application-owned dependencies for this maker.

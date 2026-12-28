@@ -24,7 +24,9 @@ func MakeEndpointConsumerCycleAnalyticsInputSource(stream runtime.TypedInputStre
 type CycleAnalyticsInputSourceHandlerState struct {
 }
 
-// CycleAnalyticsInputSource
+// CycleAnalyticsInputSource has this behaviour:
+//
+// Produce one analytics event with key cycle and value 0 that starts the finite feedback cycle.
 type CycleAnalyticsInputSource struct {
 }
 
@@ -42,13 +44,11 @@ func (ep *CycleAnalyticsInputSource) Start(ctx context.Context, consumer runtime
 
 // Stop asks the custom producer to stop accepting new work.
 func (ep *CycleAnalyticsInputSource) Stop(_ context.Context) {
-	//TODO: stop producer resources
 }
 
 // Concurrency returns the maximum number of messages processed concurrently.
 // Return 0 for unlimited concurrency.
 func (ep *CycleAnalyticsInputSource) Concurrency(_ localsource.StreamContext[*types.AnalyticsEvent, any, error]) int {
-	//TODO: return max concurrent goroutines, or 0 for unlimited
 	return 0
 }
 
@@ -57,10 +57,7 @@ func (ep *CycleAnalyticsInputSource) Concurrency(_ localsource.StreamContext[*ty
 //   - Initialise per-value state in CycleAnalyticsInputSourceHandlerState
 //   - Return non-nil error to reject the value — framework will NOT call
 //     ConsumeMessage or EndRequest; release any acquired resources here.
-//
-// Produce one deterministic analytics event that exercises the finite feedback cycle.
 func (ep *CycleAnalyticsInputSource) BeginRequest(ctx context.Context, _ localsource.StreamContext[*types.AnalyticsEvent, any, error]) (context.Context, CycleAnalyticsInputSourceHandlerState, error) {
-	//TODO: initialise CycleAnalyticsInputSourceHandlerState; return error to reject this value
 	return ctx, CycleAnalyticsInputSourceHandlerState{}, nil
 }
 
@@ -86,7 +83,6 @@ func (ep *CycleAnalyticsInputSource) ConsumeMessage(ctx context.Context, sc loca
 // route async pipeline results back to the correct ResultContext callback.
 // Return "" if this endpoint does not use async result routing.
 func (ep *CycleAnalyticsInputSource) GetMessageID(_ context.Context, _ localsource.StreamContext[*types.AnalyticsEvent, any, error], _ CycleAnalyticsInputSourceHandlerState, _ any) string {
-	//TODO: return stable ID from any (e.g. request_id field), or ""
 	return ""
 }
 
@@ -94,7 +90,6 @@ func (ep *CycleAnalyticsInputSource) GetMessageID(_ context.Context, _ localsour
 // err is the first non-nil error from any earlier stage; nil on the happy path.
 // Does NOT return an error — log or record metrics here; release resources.
 func (ep *CycleAnalyticsInputSource) EndRequest(_ context.Context, _ localsource.StreamContext[*types.AnalyticsEvent, any, error], err error, _ CycleAnalyticsInputSourceHandlerState) {
-	//TODO: release resources, log outcome (err != nil means processing failed)
 }
 
 // CycleAnalyticsInputSourceDependencies contains application-owned dependencies for this maker.

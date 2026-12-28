@@ -15,7 +15,9 @@ import (
 
 var _ transformation.BuildSwitchFunction[*types.AnalyticsResult] = (*RouteAnalyticsResult)(nil)
 
-// RouteAnalyticsResult
+// RouteAnalyticsResult has this behaviour:
+//
+// Route analytics results with a total of at least 50 to the first branch and all others to the second branch.
 type RouteAnalyticsResult struct{}
 
 func (f *RouteAnalyticsResult) BuildSwitch(_ runtime.Stream, whenItems []transformation.When) (func(*types.AnalyticsResult) int, error) {

@@ -15,7 +15,9 @@ import (
 
 var _ transformation.KeyByFunction[*types.AnalyticsEvent, string, *types.AnalyticsEvent] = (*KeyOrdersForJoin)(nil)
 
-// KeyOrdersForJoin
+// KeyOrdersForJoin has this behaviour:
+//
+// Key the order analytics event by correlation key.
 type KeyOrdersForJoin struct{}
 
 func (f *KeyOrdersForJoin) KeyBy(ctx context.Context, _ runtime.Stream, value *types.AnalyticsEvent, out runtime.Collect[datastruct.KeyValue[string, *types.AnalyticsEvent]]) {

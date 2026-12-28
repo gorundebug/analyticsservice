@@ -14,7 +14,9 @@ import (
 
 var _ transformation.MapFunction[*types.AnalyticsEvent, *types.AnalyticsEvent] = (*AdvanceCycleAnalytics)(nil)
 
-// AdvanceCycleAnalytics
+// AdvanceCycleAnalytics has this behaviour:
+//
+// Increment the cycle counter while preserving the analytics event identity.
 type AdvanceCycleAnalytics struct{}
 
 func (f *AdvanceCycleAnalytics) Map(ctx context.Context, _ runtime.Stream, value *types.AnalyticsEvent, out runtime.Collect[*types.AnalyticsEvent]) {

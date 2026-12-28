@@ -14,7 +14,9 @@ import (
 
 var _ transformation.MapFunction[*types.AnalyticsEvent, *types.AnalyticsResult] = (*BuildSubstreamAnalyticsResult)(nil)
 
-// BuildSubstreamAnalyticsResult
+// BuildSubstreamAnalyticsResult has this behaviour:
+//
+// Return a substream analytics result that keeps the event key and has twice the event value as its total.
 type BuildSubstreamAnalyticsResult struct{}
 
 func (f *BuildSubstreamAnalyticsResult) Map(ctx context.Context, _ runtime.Stream, value *types.AnalyticsEvent, out runtime.Collect[*types.AnalyticsResult]) {

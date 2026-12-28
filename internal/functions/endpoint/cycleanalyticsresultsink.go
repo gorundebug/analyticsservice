@@ -28,14 +28,15 @@ func MakeEndpointConsumerCycleAnalyticsResultSink(stream runtime.TypedSinkStream
 type CycleAnalyticsResultSinkHandlerState struct {
 }
 
-// CycleAnalyticsResultSink
+// CycleAnalyticsResultSink has this behaviour:
+//
+// Accept only the terminal event of the feedback cycle, with key cycle and value 3; return an error for any other
+// event.
 type CycleAnalyticsResultSink struct{}
 
 // BeginRequest initializes one invocation. A rejection skips ConsumeMessage and EndRequest.
 // Release any partially created resources before returning an error.
-// Validate the terminal event emitted after three passes through the feedback cycle.
 func (ep *CycleAnalyticsResultSink) BeginRequest(ctx context.Context, _ runtime.Stream) (context.Context, CycleAnalyticsResultSinkHandlerState, error) {
-	//TODO: initialise CycleAnalyticsResultSinkHandlerState, set up any per-request resources
 	return ctx, CycleAnalyticsResultSinkHandlerState{}, nil
 }
 
@@ -57,7 +58,6 @@ func (ep *CycleAnalyticsResultSink) ConsumeMessage(_ context.Context, _ runtime.
 // err is the first non-nil error from ConsumeMessage; nil on the happy path.
 // Does NOT return an error — flush/commit here; release resources.
 func (ep *CycleAnalyticsResultSink) EndRequest(_ context.Context, _ runtime.Stream, err error, _ CycleAnalyticsResultSinkHandlerState) {
-	//TODO: flush/commit buffered state, release resources; err != nil means ConsumeMessage failed
 }
 
 // CycleAnalyticsResultSinkDependencies contains application-owned dependencies for this maker.

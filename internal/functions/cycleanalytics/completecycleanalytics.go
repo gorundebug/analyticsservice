@@ -14,7 +14,9 @@ import (
 
 var _ transformation.FilterFunction[*types.AnalyticsEvent] = (*CompleteCycleAnalytics)(nil)
 
-// CompleteCycleAnalytics
+// CompleteCycleAnalytics has this behaviour:
+//
+// Keep the terminal analytics event once its cycle counter reaches three.
 type CompleteCycleAnalytics struct{}
 
 func (f *CompleteCycleAnalytics) Filter(_ context.Context, _ runtime.Stream, value *types.AnalyticsEvent) bool {

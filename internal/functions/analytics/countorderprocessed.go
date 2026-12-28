@@ -2,6 +2,7 @@ package analytics
 
 import (
 	"context"
+	"fmt"
 	"sync"
 
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
@@ -16,8 +17,13 @@ import (
 
 var _ transformation.ProcessFunction[*types.OrderProcessed, *types.OrderProcessed, error] = (*CountOrderProcessed)(nil)
 
-// CountOrderProcessed counts distinct order result events in a local FIFO window.
-// The window retains 65536 identities; eviction, restart or partition reassignment may recount older events.
+// CountOrderProcessed has this behaviour:
+//
+// Count successful and unsuccessful order result events using the event ID to recognize redelivery, then return every
+// event unchanged for acknowledgement.
+//
+// Identities are kept in a local FIFO window of 65536; eviction, restart or partition reassignment may recount older
+// events.
 type CountOrderProcessed struct {
 	ordersTotal metrics.Int64CounterVec
 	mu          sync.Mutex
@@ -63,7 +69,7 @@ func MakeCountOrderProcessed(ctx context.Context, cfg *runtimecfg.ProcessStreamC
 		"orders_total", "Distinct order result events observed by result (recent ID window)",
 	)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("create counter orders_total: %w", err)
 	}
 	return &CountOrderProcessed{
 		ordersTotal: counter,

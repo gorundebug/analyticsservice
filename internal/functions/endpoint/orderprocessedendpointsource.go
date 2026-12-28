@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 
 	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 
@@ -29,7 +30,13 @@ func MakeEndpointConsumerOrderProcessedEndpointSource(stream runtime.TypedInputS
 type OrderProcessedEndpointSourceHandlerState struct {
 }
 
-// OrderProcessedEndpointSource
+// OrderProcessedEndpointSource has this behaviour:
+//
+// Exchange at-least-once OrderProcessed events keyed by order ID for partitioning. Include a stable event ID so
+// consumers can recognize redelivery of the same result.
+// Producers include the final status, processing time, total and confirmed item counts, and a failure reason for
+// unsuccessful orders.
+// Consumers decode the event and mark its Kafka message processed only after the pipeline handles it successfully.
 type OrderProcessedEndpointSource struct{}
 
 // RestoreCheckpoint keeps broker-managed positions; this example has no external durable checkpoint.
@@ -55,9 +62,6 @@ func (ep *OrderProcessedEndpointSource) Concurrency(_ datasourcekafka.StreamCont
 //   - Extract trace/correlation data from msgData.Headers and store in OrderProcessedEndpointSourceHandlerState
 //   - Return non-nil error to reject the message — framework will NOT call
 //     ConsumeMessage or EndRequest; release any acquired resources here.
-//
-// // Decode each OrderProcessed event and pass it to the analytics pipeline. Mark the Kafka message processed only after
-// the pipeline has handled it successfully.
 func (ep *OrderProcessedEndpointSource) BeginRequest(ctx context.Context, _ datasourcekafka.StreamContext[*types.OrderProcessed, *types.OrderProcessed, error]) (context.Context, OrderProcessedEndpointSourceHandlerState, error) {
 	return ctx, OrderProcessedEndpointSourceHandlerState{}, nil
 }
@@ -80,7 +84,7 @@ func (ep *OrderProcessedEndpointSource) BeginRequest(ctx context.Context, _ data
 func (ep *OrderProcessedEndpointSource) ConsumeMessage(ctx context.Context, sc datasourcekafka.StreamContext[*types.OrderProcessed, *types.OrderProcessed, error], _ OrderProcessedEndpointSourceHandlerState, msgData datasourcekafka.ConsumerMessage, resultCtx datasourcekafka.ResultContext[OrderProcessedEndpointSourceHandlerState, *types.OrderProcessed, *types.OrderProcessed, error]) error {
 	value := &types.OrderProcessed{}
 	if err := json.Unmarshal(msgData.Value, value); err != nil {
-		return err
+		return fmt.Errorf("decode OrderProcessed message: %w", err)
 	}
 	if value.EventID == "" {
 		return errors.New("order processed event ID is required")

@@ -2,6 +2,7 @@ package substreamanalytics
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/gorundebug/servicelib/runtime"
@@ -41,4 +42,21 @@ func TestInvokeAnalyticsSubstream_Map(t *testing.T) {
 		require.Same(t, result, actual)
 	}))
 	require.Equal(t, 1, calls)
+}
+
+func TestInvokeAnalyticsSubstream_FailureKeepsCause(t *testing.T) {
+	failure := errors.New("substream is stopped")
+	f := &InvokeAnalyticsSubstream{
+		substream: analyticsSubstreamFunc(func(context.Context, *types.AnalyticsEvent, runtime.SubStreamCollector[*types.AnalyticsResult]) error {
+			return failure
+		}),
+	}
+	defer func() {
+		err, ok := recover().(error)
+		require.True(t, ok)
+		require.ErrorIs(t, err, failure)
+	}()
+	f.Map(t.Context(), nil, &types.AnalyticsEvent{}, runtime.CollectFunc[*types.AnalyticsResult](func(context.Context, *types.AnalyticsResult) {
+		t.Error("a failed SubStream must not emit a result")
+	}))
 }

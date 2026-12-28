@@ -14,7 +14,9 @@ import (
 
 var _ transformation.FilterFunction[*types.AnalyticsEvent] = (*ContinueCycleAnalytics)(nil)
 
-// ContinueCycleAnalytics
+// ContinueCycleAnalytics has this behaviour:
+//
+// Keep intermediate analytics events whose cycle counter is below three.
 type ContinueCycleAnalytics struct{}
 
 func (f *ContinueCycleAnalytics) Filter(_ context.Context, _ runtime.Stream, value *types.AnalyticsEvent) bool {

@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"reflect"
 
@@ -9,7 +10,6 @@ import (
 
 	"github.com/gorundebug/servicelib/api"
 	"github.com/gorundebug/servicelib/runtime"
-	runtimecfg "github.com/gorundebug/servicelib/runtime/config"
 	"github.com/gorundebug/servicelib/runtime/environment"
 	"github.com/gorundebug/servicelib/runtime/environment/log"
 	"github.com/gorundebug/servicelib/runtime/environment/metrics"
@@ -126,11 +126,11 @@ func (s *Service) httpServerMakers(ctx context.Context) error {
 // ensure the HTTP makers are set before the pipeline is built.
 func (s *Service) customMakersInit(ctx context.Context, _ environment.ServiceEnvironment) error {
 	if err := s.httpServerMakers(ctx); err != nil {
-		return err
+		return fmt.Errorf("set HTTP server makers: %w", err)
 	}
 	s.makers.invokeAnalyticsSubstreamMaker = func(
 		ctx context.Context,
-		cfg *runtimecfg.MapStreamConfig,
+		cfg *sdkconfig.MapStreamConfig,
 		env environment.ServiceEnvironment,
 	) (*substreamanalytics.InvokeAnalyticsSubstream, error) {
 		return substreamanalytics.MakeInvokeAnalyticsSubstream(ctx, cfg, env, &substreamanalytics.InvokeAnalyticsSubstreamDependencies{

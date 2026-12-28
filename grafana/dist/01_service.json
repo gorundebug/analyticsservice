@@ -254,6 +254,124 @@
          ],
          "title": "Config Reload Rate",
          "type": "timeseries"
+      },
+      {
+         "collapsed": false,
+         "gridPos": {
+            "h": 1,
+            "w": 0,
+            "x": 24,
+            "y": 16
+         },
+         "id": 9,
+         "panels": [ ],
+         "title": "Configuration Listeners",
+         "type": "row"
+      },
+      {
+         "datasource": {
+            "type": "datasource",
+            "uid": "-- Mixed --"
+         },
+         "fieldConfig": {
+            "defaults": {
+               "unit": "ops"
+            }
+         },
+         "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 17
+         },
+         "id": 10,
+         "pluginVersion": "v11.0.0",
+         "targets": [
+            {
+               "datasource": {
+                  "type": "prometheus",
+                  "uid": "$datasource"
+               },
+               "expr": "rate(service_config_listener_updates_total{service=~\"$service\", phase=\"verify\", event=~\"error|panic\"}[$__rate_interval])",
+               "intervalFactor": 2,
+               "legendFormat": "{{service}} / {{instance}} / {{node_kind}} {{node}} / {{listener}} / {{event}}"
+            }
+         ],
+         "title": "Listener Verification Failures",
+         "type": "timeseries"
+      },
+      {
+         "datasource": {
+            "type": "datasource",
+            "uid": "-- Mixed --"
+         },
+         "fieldConfig": {
+            "defaults": {
+               "unit": "ops"
+            }
+         },
+         "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 17
+         },
+         "id": 11,
+         "pluginVersion": "v11.0.0",
+         "targets": [
+            {
+               "datasource": {
+                  "type": "prometheus",
+                  "uid": "$datasource"
+               },
+               "expr": "rate(service_config_listener_updates_total{service=~\"$service\", phase=\"apply\", event=\"panic\"}[$__rate_interval])",
+               "intervalFactor": 2,
+               "legendFormat": "{{service}} / {{instance}} / {{node_kind}} {{node}} / {{listener}}"
+            }
+         ],
+         "title": "Listener Apply Contract Violations",
+         "type": "timeseries"
+      },
+      {
+         "datasource": {
+            "type": "datasource",
+            "uid": "-- Mixed --"
+         },
+         "fieldConfig": {
+            "defaults": {
+               "unit": "short"
+            }
+         },
+         "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 25
+         },
+         "id": 12,
+         "pluginVersion": "v11.0.0",
+         "targets": [
+            {
+               "datasource": {
+                  "type": "prometheus",
+                  "uid": "$datasource"
+               },
+               "expr": "service_config_listener_observed_generation{service=~\"$service\"}",
+               "intervalFactor": 2,
+               "legendFormat": "{{service}} / {{instance}} / {{node_kind}} {{node}} / {{listener}} observed"
+            },
+            {
+               "datasource": {
+                  "type": "prometheus",
+                  "uid": "$datasource"
+               },
+               "expr": "service_config_listener_applied_generation{service=~\"$service\"}",
+               "intervalFactor": 2,
+               "legendFormat": "{{service}} / {{instance}} / {{node_kind}} {{node}} / {{listener}} applied"
+            }
+         ],
+         "title": "Listener Configuration Generations",
+         "type": "timeseries"
       }
    ],
    "refresh": "30s",

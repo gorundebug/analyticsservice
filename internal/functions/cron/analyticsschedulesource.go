@@ -20,8 +20,10 @@ func MakeEndpointConsumerAnalyticsScheduleSource[T, R, E any](
 	return datasource.GocronEndpointConsumer(stream, function)
 }
 
-// AnalyticsScheduleSource converts a scheduler trigger into zero or more values for the
-// existing typed input stream.
+// AnalyticsScheduleSource has this behaviour:
+//
+// Create an analytics job message for the local scheduled firing: the word analytics, the schedule ID and the trigger
+// ID, joined by colons.
 type AnalyticsScheduleSource struct{}
 
 // AnalyticsScheduleSourceHandlerState owns resources for one schedule invocation, never shared mutable state.

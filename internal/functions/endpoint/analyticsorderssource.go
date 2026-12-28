@@ -24,7 +24,10 @@ func MakeEndpointConsumerAnalyticsOrdersSource(stream runtime.TypedInputStream[*
 type AnalyticsOrdersSourceHandlerState struct {
 }
 
-// AnalyticsOrdersSource
+// AnalyticsOrdersSource has this behaviour:
+//
+// Produce two order analytics events for the join examples: key high-value with value 10 and key standard with value
+// 1.
 type AnalyticsOrdersSource struct {
 }
 
@@ -47,7 +50,6 @@ func (ep *AnalyticsOrdersSource) Stop(context.Context) {}
 // Concurrency returns the maximum number of messages processed concurrently.
 // Return 0 for unlimited concurrency.
 func (ep *AnalyticsOrdersSource) Concurrency(_ localsource.StreamContext[*types.AnalyticsEvent, any, error]) int {
-	//TODO: return max concurrent goroutines, or 0 for unlimited
 	return 0
 }
 
@@ -56,10 +58,7 @@ func (ep *AnalyticsOrdersSource) Concurrency(_ localsource.StreamContext[*types.
 //   - Initialise per-value state in AnalyticsOrdersSourceHandlerState
 //   - Return non-nil error to reject the value — framework will NOT call
 //     ConsumeMessage or EndRequest; release any acquired resources here.
-//
-// // Produce a deterministic order analytics event for the canonical join examples.
 func (ep *AnalyticsOrdersSource) BeginRequest(ctx context.Context, _ localsource.StreamContext[*types.AnalyticsEvent, any, error]) (context.Context, AnalyticsOrdersSourceHandlerState, error) {
-	//TODO: initialise AnalyticsOrdersSourceHandlerState; return error to reject this value
 	return ctx, AnalyticsOrdersSourceHandlerState{}, nil
 }
 
@@ -85,7 +84,6 @@ func (ep *AnalyticsOrdersSource) ConsumeMessage(ctx context.Context, sc localsou
 // route async pipeline results back to the correct ResultContext callback.
 // Return "" if this endpoint does not use async result routing.
 func (ep *AnalyticsOrdersSource) GetMessageID(_ context.Context, _ localsource.StreamContext[*types.AnalyticsEvent, any, error], _ AnalyticsOrdersSourceHandlerState, _ any) string {
-	//TODO: return stable ID from any (e.g. request_id field), or ""
 	return ""
 }
 
@@ -93,7 +91,6 @@ func (ep *AnalyticsOrdersSource) GetMessageID(_ context.Context, _ localsource.S
 // err is the first non-nil error from any earlier stage; nil on the happy path.
 // Does NOT return an error — log or record metrics here; release resources.
 func (ep *AnalyticsOrdersSource) EndRequest(_ context.Context, _ localsource.StreamContext[*types.AnalyticsEvent, any, error], err error, _ AnalyticsOrdersSourceHandlerState) {
-	//TODO: release resources, log outcome (err != nil means processing failed)
 }
 
 // AnalyticsOrdersSourceDependencies contains application-owned dependencies for this maker.
