@@ -93,14 +93,10 @@ func (s *Service) StopService(ctx context.Context) {
 	timeoutCtx, cancel := context.WithTimeout(ctx, time.Duration(s.ServiceConfig().ShutdownTimeout)*time.Millisecond)
 	defer cancel()
 	s.servers.stop(timeoutCtx, s)
-	runtimeDone := make(chan struct{})
-	go func() { defer close(runtimeDone); s.ServiceApp.Stop(timeoutCtx) }()
-	select {
-	case <-runtimeDone:
-	case <-timeoutCtx.Done():
-		s.Log().Warn(timeoutCtx, "graph runtime stop timed out", log.Err(timeoutCtx.Err()))
-	}
-	s.clients.close(timeoutCtx, s)
+	s.ServiceApp.StopWithCleanup(timeoutCtx, func(cleanupCtx context.Context) {
+		s.clients.close(cleanupCtx, s)
+		s.Log().Info(cleanupCtx, "service stopped", log.Str("service", s.ServiceConfig().Name))
+	})
 }
 
 func Start(ctx context.Context,
@@ -171,6 +167,5 @@ func Start(ctx context.Context,
 	}
 	service.Log().Info(ctx, "service stop signal received", log.Str("service", service.ServiceConfig().Name))
 	service.StopService(ctx)
-	service.Log().Info(ctx, "service stopped", log.Str("service", service.ServiceConfig().Name))
 	return nil
 }

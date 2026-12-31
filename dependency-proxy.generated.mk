@@ -8,6 +8,14 @@ DEPENDENCY_GITHUB_RAW_URL ?= https://github.com
 DEPENDENCY_GITLAB_RAW_URL ?= https://gitlab.com
 DEPENDENCY_APACHE_ARCHIVE_URL ?= https://archive.apache.org
 
+# A cache prepared on this machine is easy to miss when the variable is absent.
+# An empty value selects the upstream registries without this message.
+ifeq ($(MAKELEVEL)$(origin DEPENDENCY_PROXY_DIR),0undefined)
+ifneq ($(wildcard $(HOME)/.servicegen/dependency-proxy/nexus),)
+$(warning DEPENDENCY_PROXY_DIR is not set: the local dependency cache is not used. Run: export DEPENDENCY_PROXY_DIR="$(HOME)/.servicegen/dependency-proxy")
+endif
+endif
+
 ifneq ($(strip $(DEPENDENCY_PROXY_DIR)),)
 DEPENDENCY_PROXY_HOST ?= localhost
 DEPENDENCY_PROXY_DOCKER_HOST ?= host.docker.internal

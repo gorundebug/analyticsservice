@@ -38,5 +38,6 @@ func (clients *serviceClients) close(timeoutCtx context.Context, s *Service) {
 	case <-cleanupDone:
 	case <-timeoutCtx.Done():
 		s.Log().Warn(timeoutCtx, "service cleanup timed out", log.Err(timeoutCtx.Err()))
+		<-cleanupDone
 	}
 }
